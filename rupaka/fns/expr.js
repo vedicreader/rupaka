@@ -46,7 +46,7 @@
     if (p < ts.length) throw new Error(`expr: "${src}" has extra text at "${ts[p].v}"`);
     return f;
   };
-  const cache = {};
+  const cache = Object.create(null);   // a formula such as "toString" must not hit Object.prototype
   Rupaka.expr = parse;
   Rupaka.fn('expr', (d, st) => {
     const f = cache[d.expr] ||= parse(d.expr);

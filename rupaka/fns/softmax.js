@@ -6,5 +6,5 @@ Rupaka.fn('softmax', (d, st) => {
   const es = xs.map(x => Math.exp((x - mx) / t)), z = es.reduce((a, b) => a + b, 0);
   const labels = Array.isArray(d.labels) ? d.labels : d.labels ? Rupaka.get(st, d.labels) : null;
   const out = es.map((e, i) => ({id: String(labels ? labels[i] : i), value: e / z}));
-  return d.sort ? out.sort((a, b) => b.value - a.value || a.id.localeCompare(b.id)) : out;
+  return d.sort ? out.sort((a, b) => b.value - a.value || Rupaka.cmp(a.id, b.id)) : out;
 });

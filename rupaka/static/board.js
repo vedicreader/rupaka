@@ -940,7 +940,8 @@
 
   // --- the strip ----------------------------------------------------------------------------------------------------
   const TIER = {tutor: 'tutor', vault: 'your vault', web: 'web'};
-  const safeHref = u => /^(https?:\/\/|\/(?!\/))/.test(String(u || ''));
+  const local = u => /^\/(?![\/\\])/.test(u = String(u || '')) && !/[\x00-\x1f\x7f\\]/.test(u);   // as is_local: a backslash makes /\x.com another site
+  const safeHref = u => /^https?:\/\//.test(String(u || '')) || local(u);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   function strip() { return document.getElementById('guide-strip') || document.body.appendChild(Object.assign(el('div', 'guide-strip'), {id: 'guide-strip'})); }
   let ticker = 0;   // the seconds of the state line
@@ -997,7 +998,7 @@
     if (st.i === b.steps.length - 1 && !st.streaming) {
       if (b.saved && b.saved.title) {   // a thing that stays after the board: say it, with Undo
         const sv = el('p', 'board-saved', `Saved to your vault: ${b.saved.title}. `), u = String(b.saved.undo || '');
-        if (/^\/(?!\/)/.test(u)) sv.append(button('Undo', 'board-undo', async () => {
+        if (local(u)) sv.append(button('Undo', 'board-undo', async () => {
           try { const r = await fetch(u, {method: 'POST'}); sv.textContent = (await r.text()).slice(0, 200); } catch (e) { sv.textContent = 'The app could not remove it. Try again, or remove it in your vault.'; }
           if (st) st.board.saved = null;
         }));
@@ -1013,7 +1014,7 @@
     else st.tellAt = null;
     if (st.notice && st.notice.text) {   // one quiet line for this board: the voice fell back, or a natural voice is ready
       const n = el('p', 'board-tell board-notice', st.notice.text + ' ');
-      if (st.notice.link && /^\/(?!\/)/.test(String(st.notice.href || ''))) { const a = el('a', '', st.notice.link); a.href = st.notice.href; n.append(a); }
+      if (st.notice.link && local(st.notice.href)) { const a = el('a', '', st.notice.link); a.href = st.notice.href; n.append(a); }
       parts.push(n);
     }
     const keys = el('p', 'board-keys', 'A again · S back · D next · Esc stop');

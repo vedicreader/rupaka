@@ -37,6 +37,7 @@
   const hide = (n, h) => { if (n instanceof SVGElement) n.style.display = h ? 'none' : ''; else n.hidden = h; };
 
   Object.assign(R, {el, sv, get, fmt, rich, show, hide, block: (name, f) => { R.blocks[name] = f; }, fn: (name, f) => { R.fns[name] = f; }});
+  R.cmp = (a, b) => (a = String(a), b = String(b), a < b ? -1 : a > b ? 1 : 0);   // a tie-break that Python's sort gives too; localeCompare does not
   R.label = (b, ...more) => b.label ? el('span', {class: 'rk-lbl', text: b.label}, ...more) : null;
 
   // The [r, g, b] (0 to 255) of a CSS colour or a --rk-* var, as it is in effect on `node`. A 1 x 1 canvas reads any colour syntax.
@@ -82,7 +83,7 @@
     });
     derive();
     const s = {st, spec, derive, get: p => get(st, p), on: f => { subs.push(f); },
-               emit: k => subs.forEach(f => f(k)),
+               emit: k => subs.forEach(f => { try { f(k); } catch (e) { console.error('rupaka: a block failed to draw', e); } }),   // one bad block must not stop the rest
                set(k, v) {
                  const was = save && ins.has(k) ? JSON.stringify(st[k]) : null;
                  st[k] = v; derive(); s.emit(k);

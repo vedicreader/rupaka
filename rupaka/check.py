@@ -8,7 +8,7 @@ Docs: https://vedicreader.github.io/rupaka/check.html.md"""
 __all__ = ['CONTRAST_JS', 'VIS', 'CONTROLS', 'browser_path', 'browser', 'in_thread', 'can_check', 'contrast', 'check']
 
 # %% ../nbs/02_check.ipynb #c004
-import asyncio, json, math, os, tempfile, threading
+import asyncio, json, math, os, re, tempfile, threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -227,7 +227,7 @@ def _rest(pg, ms=5000) -> list:
 
 def _shot(pg, d, spec, mode, stage):
     pg.wait_for_timeout(350)   # let the bars slide into place
-    f = Path(d)/f'{spec.get("id", "demo")}-{mode}-{stage}.png'
+    f = Path(d)/f'{re.sub(r"[^a-z0-9]+", "-", str(spec.get("id") or "demo").lower()).strip("-") or "demo"}-{mode}-{stage}.png'   # the id is model text: never a path
     f.parent.mkdir(parents=True, exist_ok=True)
     pg.screenshot(path=f, full_page=True)
     return f

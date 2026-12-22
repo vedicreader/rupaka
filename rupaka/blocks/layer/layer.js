@@ -13,9 +13,9 @@
     hill: b => {
       let d = 'M -10 100';
       for (let x = -10; x <= 210; x += 5) d += ` L ${x} ${(HOR - 10 - 8 * Math.sin(x * .045 + (b.seed || 0)) - 5 * Math.sin(x * .11 + (b.seed || 0) * 2.3)).toFixed(2)}`;
-      return sv('path', {class: 'hill', d: d + ' L 210 100 Z', style: b.tone != null ? `--tone: ${b.tone}` : null});
+      return sv('path', {class: 'hill', d: d + ' L 210 100 Z', style: b.tone != null ? `--tone: ${+b.tone || 0}` : null});
     },
-    water: b => sv('g', {style: b.tone != null ? `--tone: ${b.tone}` : null}, sv('rect', {class: 'water', x: -60, y: HOR, width: 280, height: 40}),
+    water: b => sv('g', {style: b.tone != null ? `--tone: ${+b.tone || 0}` : null}, sv('rect', {class: 'water', x: -60, y: HOR, width: 280, height: 40}),
       ...[[-20, 66, 14], [18, 72, 20], [60, 64, 12], [92, 76, 22], [130, 68, 16], [170, 74, 18]].map(([x, y, w]) => sv('line', {class: 'shine', x1: x, y1: y, x2: x + w, y2: y}))),
     sun: () => sv('g', {}, sv('circle', {class: 'halo', r: 10}), sv('circle', {class: 'disc', r: 5.5})),
     cloud: () => sv('g', {}, sv('ellipse', {cx: 0, cy: 0, rx: 9, ry: 3}), sv('ellipse', {cx: -4, cy: -2, rx: 5, ry: 3}), sv('ellipse', {cx: 4, cy: -1.5, rx: 5.5, ry: 3.2})),

@@ -76,9 +76,10 @@ Rupaka.block('gate', (b, ctx) => {
     s.st.gate[id] = 'done';
   };
   (ctx.gates ||= []).push({id, commit, done, settle, open: reopen, options: opts});
-  ctx.commit ||= () => { const g = ctx.gates.find(g => !g.done()); return g ? g.commit() : false; };
+  ctx.commit ||= () => ctx.gates.some(g => g.commit());   // the first gate that is ready: a gate with no pick says no and changes nothing
   const root = el('div', {}, q, box, why, verdict, note, el('div', {class: 'acts'}, go, again));
   root.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && open()) { e.preventDefault(); e.stopPropagation(); commit(); return; }   // ⌘↩ in this gate locks in this gate
     if (e.target.tagName === 'TEXTAREA' || !open() || e.metaKey || e.ctrlKey || e.altKey) return;
     const os = opts(), k = e.key.toLowerCase(), i = os.indexOf(picked);
     let j = /^[1-9]$/.test(k) ? +k - 1 : null;
