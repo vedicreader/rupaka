@@ -3568,6 +3568,6 @@ addEventListener('load', () => {
     document.body.dataset.frame = location.hash;
   };
   addEventListener('hashchange', go); go();
-  let i = -1;   // N plays the next frame of window.FRAMES, so a tool that can only press keys can film the demo
+  let i = FRAMES.indexOf(location.hash);   // N plays the next frame of window.FRAMES, so a tool that can only press keys can film the demo
   addEventListener('keydown', e => { if (e.key === 'n' && window.FRAMES?.length) location.hash = FRAMES[i = (i + 1) % FRAMES.length]; });
 });</script></body></html>
