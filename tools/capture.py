@@ -78,16 +78,16 @@ def stitch(pngs, out, fps:int=10, crop:str=None, hold:int=8) -> list:
 def record(spec, hashes, out, looks=('studio',), size=(560, 620), fps:int=10, path:str=None) -> list:
     "Play `hashes` in a headless browser and write `out`.gif and `out`.mp4. Needs playwright's Chromium or $FASTCDP_CHROME."
     from rupaka.check import browser
-    d = Path(tempfile.mkdtemp()); page = d/'cap.html'
-    page.write_text(harness(spec, looks, cols=len(looks), width=size[0] - 36))
-    with browser(path) as b:
+    with tempfile.TemporaryDirectory() as t, browser(path) as b:
+        d = Path(t); page = d/'cap.html'
+        page.write_text(harness(spec, looks, cols=len(looks), width=size[0] - 36))
         pg = b.new_page(viewport=dict(width=size[0] * len(looks), height=size[1]))
         pg.goto(page.as_uri()); pg.wait_for_function('window.Rupaka && document.querySelector(".rk")')
         pngs = []
         for i, h in enumerate(hashes):
             pg.evaluate('h => { location.hash = h; }', h); pg.wait_for_function('h => document.body.dataset.frame === h', arg=h)
             pg.wait_for_timeout(60); pngs.append(d/f'{i:04}.png'); pg.screenshot(path=pngs[-1])
-    return stitch(pngs, out, fps)
+        return stitch(pngs, out, fps)
 
 if __name__ == '__main__':
     from rupaka.spec import gallery

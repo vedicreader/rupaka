@@ -38,3 +38,9 @@ CASES = [
 def test_twins_agree(i):
     d, st, sp = CASES[i]
     assert same(js([CASES[i]])[0], FNS[d['fn']](d, st, sp)), CASES[i]
+
+def test_gaps_match_in_check():
+    "JSON has no NaN, so a gap in a series comes back from the runtime as null. check counts null and NaN as the same value."
+    from rupaka.check import _close
+    d, st = dict(fn='expr', expr='sin(x) + 0 * sqrt(th - x)', over={'x': [0, 1, 5]}, out='o'), dict(th=0.5)
+    assert _close(js([(d, st, {})])[0], FNS['expr'](d, st, {}))
