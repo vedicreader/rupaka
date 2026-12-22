@@ -499,7 +499,7 @@ main.rk-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; }
 .rk-wheel svg:focus-visible { outline: none; }
 .rk-wheel svg:focus-visible .ring { stroke: var(--rk-acc); stroke-width: 2; }
 
-body { margin: 0; background: hsl(0 0% 50%); } .caps { display: grid; grid-template-columns: repeat(1, 500px); gap: 12px; padding: 12px; }
+body { margin: 0; background: hsl(0 0% 50%); } .caps { display: grid; grid-template-columns: repeat(1, 520px); gap: 12px; padding: 12px; }
 .cap { background: var(--bg, var(--lee-bg, Canvas)); color: var(--fg, var(--lee-fg, CanvasText)); padding: 10px 14px; border-radius: 10px; }
 .cap-name { font: 600 11px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .6; margin: 0 0 6px; }</style></head><body><main class="caps"><section class="cap" style="--bg: hsl(44 43% 93%); --fg: hsl(28 22% 17%); --ink2: hsl(30 18% 28%); --mute: hsl(32 20% 34%); --line: hsl(40 30% 80%); --acc: hsl(22 42% 33%); --ok: hsl(88 32% 25%); --no: hsl(14 58% 34%); color-scheme: light;"><p class="cap-name">light</p><div data-rupaka><script type="application/json">{"rupaka": 1, "id": "parabola-vertex", "concept": "parabola", "title": "What b does to a parabola", "ask": "The curve is y = a·x² + b·x. Now a = 1 and b = 0, so the lowest point is at the origin.", "state": {"a": 1, "b": 0}, "derive": [{"fn": "expr", "expr": "a * x^2 + b * x", "over": {"x": [-5, 5, 101]}, "out": "curve"}, {"fn": "expr", "expr": "-b / (2 * a)", "out": "vx"}, {"fn": "expr", "expr": "-(b^2) / (4 * a)", "out": "vy"}], "blocks": [{"type": "axis", "x": [-5, 5], "y": [-6, 10], "xstep": 1, "ystep": 2, "xlabel": "x", "ylabel": "y", "height": 340, "blocks": [{"type": "plot", "series": "curve", "label": "y = a·x² + b·x"}, {"type": "point", "after": "move", "x": "vx", "y": "vy", "label": "lowest"}]}, {"type": "gate", "id": "move", "prompt": "b goes from 0 to 2. Where does the lowest point move?", "options": ["Left and down", "Right and down", "Straight up", "It stays"], "answer": {"is": "Left and down"}, "hides": ["vx", "vy"], "why": "Say why, in one line."}, {"type": "row", "blocks": [{"type": "slider", "bind": "b", "label": "b", "min": -4, "max": 4, "step": 0.5, "lock": "move"}, {"type": "slider", "bind": "a", "label": "a", "min": 0.25, "max": 3, "step": 0.25, "lock": "move"}]}, {"type": "caption", "after": "move", "text": "The lowest point is at x = −b / 2a = **{vx:2}**. The b·x part lifts the right side and drops the left side. So the low point slides left and down. Set b to −2. Then make a larger. What does a do to the lowest point?"}]}</script></div></section></main><script>/* static/rupaka.js */
 /* rupaka core: a demo is a JSON spec of blocks over one small state. Named fns compute derived values.
@@ -1049,7 +1049,9 @@ Rupaka.block('arrow', (b, ctx) => {
   };
   Rupaka.block('axis', (b, ctx) => {
     const {el, sv, show} = Rupaka, [x0, x1] = b.x || [-5, 5], line = !b.y, [y0, y1] = b.y || [0, 1], noy = !line && b.yaxis === false;   // noy: a side view, with the x scale only
-    const W = 600, H = line ? 80 : (b.height || 360), L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    const W = 600, L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    // equal: one unit up is as long as one unit across, so a circle is round. The height comes from the ranges.
+    const H = line ? 80 : b.equal ? Math.round((W - L - Rm) * (b.y[1] - b.y[0]) / (b.x[1] - b.x[0])) + T + B : (b.height || 360);
     const X = v => L + (v - x0) / (x1 - x0) * (W - L - Rm), Y = v => line ? T : T + (y1 - v) / (y1 - y0) * (H - T - B);
     const plane = {X, Y, line, W, H, x: [x0, x1], y: [y0, y1], invX: px => x0 + (px - L) / (W - L - Rm) * (x1 - x0), invY: py => y1 - (py - T) / (H - T - B) * (y1 - y0)};
     const id = `rk-clip-${++seq}`;
@@ -3555,7 +3557,8 @@ Rupaka.block('wheel', (b, ctx) => {
   document.addEventListener('htmx:afterSwap', go);
   document.addEventListener('htmx:afterSettle', go);
 })();
-</script><script>addEventListener('load', () => {
+</script><script>window.FRAMES = ["#%7B%7D", "#%7B%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A0.5%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A1%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A1.5%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A2%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A2.5%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A3%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A2%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A1%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A0%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A-1%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A-2%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D", "#%7B%22state%22%3A%7B%22b%22%3A-3%7D%2C%22settle%22%3A%7B%22move%22%3A%22Right%20and%20down%22%7D%7D"];
+addEventListener('load', () => {
   const go = () => {
     let h; try { h = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { return; }
     document.querySelectorAll('[data-rupaka]').forEach(el => {
@@ -3565,4 +3568,6 @@ Rupaka.block('wheel', (b, ctx) => {
     document.body.dataset.frame = location.hash;
   };
   addEventListener('hashchange', go); go();
+  let i = -1;   // N plays the next frame of window.FRAMES, so a tool that can only press keys can film the demo
+  addEventListener('keydown', e => { if (e.key === 'n' && window.FRAMES?.length) location.hash = FRAMES[i = (i + 1) % FRAMES.length]; });
 });</script></body></html>

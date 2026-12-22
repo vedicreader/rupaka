@@ -499,7 +499,7 @@ main.rk-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; }
 .rk-wheel svg:focus-visible { outline: none; }
 .rk-wheel svg:focus-visible .ring { stroke: var(--rk-acc); stroke-width: 2; }
 
-body { margin: 0; background: hsl(0 0% 50%); } .caps { display: grid; grid-template-columns: repeat(1, 500px); gap: 12px; padding: 12px; }
+body { margin: 0; background: hsl(0 0% 50%); } .caps { display: grid; grid-template-columns: repeat(1, 520px); gap: 12px; padding: 12px; }
 .cap { background: var(--bg, var(--lee-bg, Canvas)); color: var(--fg, var(--lee-fg, CanvasText)); padding: 10px 14px; border-radius: 10px; }
 .cap-name { font: 600 11px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .6; margin: 0 0 6px; }</style></head><body><main class="caps"><section class="cap" style=""><p class="cap-name">paper</p><div data-rupaka data-rk-theme="paper"><script type="application/json">{"rupaka": 1, "id": "bubble-trace", "concept": "bubble-sort", "title": "Bubble sort, one step at a time", "ask": "Predict the swaps on a sorted list. Then step through each list and watch the counts.", "state": {"pick": "sorted [1, 2, 3, 4]", "tick": 0}, "tables": {"inputs": [{"id": "reversed [4, 3, 2, 1]", "name": "reversed", "list": [4, 3, 2, 1]}, {"id": "sorted [1, 2, 3, 4]", "name": "sorted", "list": [1, 2, 3, 4]}, {"id": "mixed [3, 1, 4, 2]", "name": "mixed", "list": [3, 1, 4, 2]}], "moves": [{"id": "start", "text": "No pair is compared yet. Move the step bar to start."}, {"id": "swap", "text": "is true, so the two values change places."}, {"id": "keep", "text": "is true, so the two values stay."}]}, "derive": [{"fn": "lookup", "table": "inputs", "key": "pick", "out": "input"}, {"fn": "bubble", "from": "input.list", "at": "tick", "out": "at"}, {"fn": "lookup", "table": "moves", "key": "at.did", "out": "move"}], "blocks": [{"type": "gate", "id": "g", "prompt": "How many swaps will bubble sort make on the sorted list [1, 2, 3, 4]?", "options": [0, 3, 6], "answer": {"is": 0}, "hides": ["at"], "why": "Say why in one line."}, {"type": "choice", "bind": "pick", "label": "Input list", "lock": "g", "resets": {"tick": 0}, "options": ["reversed [4, 3, 2, 1]", "sorted [1, 2, 3, 4]", "mixed [3, 1, 4, 2]"]}, {"type": "timeline", "bind": "tick", "label": "Step", "min": 0, "max": 6, "step": 1, "speed": 1, "lock": "g", "markers": [{"t": 0, "label": "Start"}, {"t": 3, "label": "Pass 1 ends"}, {"t": 5, "label": "Pass 2 ends"}, {"t": 6, "label": "Sorted"}]}, {"type": "stack", "after": "g", "blocks": [{"type": "readout", "label": "Run and counts at this step", "text": "{input.name}: {at.comps} of {at.last} compares, {at.swaps} swaps"}, {"type": "bars", "bind": "at.bars", "label": "The list at this step", "parts": ["Compared at this step", "Not compared"], "max": 4, "digits": 0}, {"type": "stack", "blocks": [{"type": "caption", "label": "Code, with ▶ at the line that runs", "text": "{at.mark.0} 1  for i in range(n - 1):"}, {"type": "caption", "text": "{at.mark.1} 2      for j in range(n - 1 - i):"}, {"type": "caption", "text": "{at.mark.2} 3          if a[j] > a[j + 1]:"}, {"type": "caption", "text": "{at.mark.3} 4              a[j], a[j + 1] = a[j + 1], a[j]"}]}, {"type": "caption", "text": "**Step {at.step} of {at.last}**. {at.cmp} {move.text} A list of 4 always takes 6 compares, but the swaps depend on the order. Which list makes the most swaps?"}]}]}</script></div></section></main><script>/* static/rupaka.js */
 /* rupaka core: a demo is a JSON spec of blocks over one small state. Named fns compute derived values.
@@ -1049,7 +1049,9 @@ Rupaka.block('arrow', (b, ctx) => {
   };
   Rupaka.block('axis', (b, ctx) => {
     const {el, sv, show} = Rupaka, [x0, x1] = b.x || [-5, 5], line = !b.y, [y0, y1] = b.y || [0, 1], noy = !line && b.yaxis === false;   // noy: a side view, with the x scale only
-    const W = 600, H = line ? 80 : (b.height || 360), L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    const W = 600, L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    // equal: one unit up is as long as one unit across, so a circle is round. The height comes from the ranges.
+    const H = line ? 80 : b.equal ? Math.round((W - L - Rm) * (b.y[1] - b.y[0]) / (b.x[1] - b.x[0])) + T + B : (b.height || 360);
     const X = v => L + (v - x0) / (x1 - x0) * (W - L - Rm), Y = v => line ? T : T + (y1 - v) / (y1 - y0) * (H - T - B);
     const plane = {X, Y, line, W, H, x: [x0, x1], y: [y0, y1], invX: px => x0 + (px - L) / (W - L - Rm) * (x1 - x0), invY: py => y1 - (py - T) / (H - T - B) * (y1 - y0)};
     const id = `rk-clip-${++seq}`;
@@ -3555,7 +3557,8 @@ Rupaka.block('wheel', (b, ctx) => {
   document.addEventListener('htmx:afterSwap', go);
   document.addEventListener('htmx:afterSettle', go);
 })();
-</script><script>addEventListener('load', () => {
+</script><script>window.FRAMES = ["#%7B%7D", "#%7B%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A0%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A1%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A2%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A3%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A4%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A5%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D", "#%7B%22state%22%3A%7B%22pick%22%3A%22reversed%20%5B4%2C%203%2C%202%2C%201%5D%22%2C%22tick%22%3A6%7D%2C%22settle%22%3A%7B%22g%22%3A0%7D%7D"];
+addEventListener('load', () => {
   const go = () => {
     let h; try { h = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { return; }
     document.querySelectorAll('[data-rupaka]').forEach(el => {
@@ -3565,4 +3568,6 @@ Rupaka.block('wheel', (b, ctx) => {
     document.body.dataset.frame = location.hash;
   };
   addEventListener('hashchange', go); go();
+  let i = -1;   // N plays the next frame of window.FRAMES, so a tool that can only press keys can film the demo
+  addEventListener('keydown', e => { if (e.key === 'n' && window.FRAMES?.length) location.hash = FRAMES[i = (i + 1) % FRAMES.length]; });
 });</script></body></html>

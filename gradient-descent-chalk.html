@@ -499,7 +499,7 @@ main.rk-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; }
 .rk-wheel svg:focus-visible { outline: none; }
 .rk-wheel svg:focus-visible .ring { stroke: var(--rk-acc); stroke-width: 2; }
 
-body { margin: 0; background: hsl(0 0% 50%); } .caps { display: grid; grid-template-columns: repeat(1, 500px); gap: 12px; padding: 12px; }
+body { margin: 0; background: hsl(0 0% 50%); } .caps { display: grid; grid-template-columns: repeat(1, 520px); gap: 12px; padding: 12px; }
 .cap { background: var(--bg, var(--lee-bg, Canvas)); color: var(--fg, var(--lee-fg, CanvasText)); padding: 10px 14px; border-radius: 10px; }
 .cap-name { font: 600 11px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .6; margin: 0 0 6px; }</style></head><body><main class="caps"><section class="cap" style=""><p class="cap-name">chalk</p><div data-rupaka data-rk-theme="chalk"><script type="application/json">{"rupaka": 1, "id": "gradient-descent", "mode": "learn", "concept": "gradient-descent", "title": "Gradient descent on a bowl", "ask": "The loss is y = x². Each step moves x against the slope, by 0.2 times the slope.", "state": {"step": 1}, "derive": [{"fn": "keyframes", "in": "step", "keys": [[1, 4.0], [2, 4.0, "inout"], [2.7, 2.4], [3, 2.4, "inout"], [3.7, 1.44], [4, 1.44, "inout"], [4.7, 0.864], [5, 0.864, "inout"], [5.7, 0.5184]], "out": "x"}, {"fn": "keyframes", "in": "step", "keys": [[1, 0], [2, 1], [3, 2], [4, 3], [5, 4]], "ease": "step", "out": "beat"}, {"fn": "lookup", "table": "beats", "key": "beat", "out": "say"}, {"fn": "expr", "expr": "x^2", "out": "y"}, {"fn": "expr", "expr": "2 * x", "out": "g"}, {"fn": "expr", "expr": "x^2", "over": {"x": [-5, 5, 101]}, "out": "bowl"}], "blocks": [{"type": "axis", "x": [-5, 5], "y": [-1, 25], "blocks": [{"type": "plot", "series": "bowl", "tone": "mute"}, {"type": "point", "x": "x", "y": "y", "label": "ball"}], "height": 280, "xlabel": "x", "ylabel": "loss"}, {"type": "readout", "text": "x = {x:2}   slope = {g:2}", "label": "Now"}, {"type": "caption", "text": "{say.text}"}, {"type": "timeline", "bind": "step", "min": 1, "max": 6, "step": 0.01, "label": "Beat", "speed": 0.2857142857142857, "markers": [{"t": 1, "label": "Start"}, {"t": 2, "label": "Step 1"}, {"t": 3, "label": "Step 2"}, {"t": 4, "label": "Step 3"}, {"t": 5, "label": "Step 4"}]}], "tables": {"beats": [{"text": "The ball starts at x = 4. The slope there is 8, so the bowl is steep."}, {"text": "One step: x goes down by 0.2 × 8 = 1.6, to 2.4."}, {"text": "The slope is smaller now, so the next step is smaller too."}, {"text": "Each step is 0.6 times the last one. The ball slows down."}, {"text": "Near the bottom the slope is almost 0, so x almost stops."}]}}</script></div></section></main><script>/* static/rupaka.js */
 /* rupaka core: a demo is a JSON spec of blocks over one small state. Named fns compute derived values.
@@ -1049,7 +1049,9 @@ Rupaka.block('arrow', (b, ctx) => {
   };
   Rupaka.block('axis', (b, ctx) => {
     const {el, sv, show} = Rupaka, [x0, x1] = b.x || [-5, 5], line = !b.y, [y0, y1] = b.y || [0, 1], noy = !line && b.yaxis === false;   // noy: a side view, with the x scale only
-    const W = 600, H = line ? 80 : (b.height || 360), L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    const W = 600, L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    // equal: one unit up is as long as one unit across, so a circle is round. The height comes from the ranges.
+    const H = line ? 80 : b.equal ? Math.round((W - L - Rm) * (b.y[1] - b.y[0]) / (b.x[1] - b.x[0])) + T + B : (b.height || 360);
     const X = v => L + (v - x0) / (x1 - x0) * (W - L - Rm), Y = v => line ? T : T + (y1 - v) / (y1 - y0) * (H - T - B);
     const plane = {X, Y, line, W, H, x: [x0, x1], y: [y0, y1], invX: px => x0 + (px - L) / (W - L - Rm) * (x1 - x0), invY: py => y1 - (py - T) / (H - T - B) * (y1 - y0)};
     const id = `rk-clip-${++seq}`;
@@ -3555,7 +3557,8 @@ Rupaka.block('wheel', (b, ctx) => {
   document.addEventListener('htmx:afterSwap', go);
   document.addEventListener('htmx:afterSettle', go);
 })();
-</script><script>addEventListener('load', () => {
+</script><script>window.FRAMES = ["#%7B%22state%22%3A%7B%22step%22%3A1%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A1.5%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A2%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A2.14%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A2.28%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A2.42%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A2.56%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A2.7%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A3%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A3.14%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A3.28%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A3.42%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A3.56%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A3.7%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A4%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A4.14%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A4.28%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A4.42%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A4.56%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A4.7%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5.14%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5.28%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5.42%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5.56%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5.7%7D%7D", "#%7B%22state%22%3A%7B%22step%22%3A5.99%7D%7D"];
+addEventListener('load', () => {
   const go = () => {
     let h; try { h = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { return; }
     document.querySelectorAll('[data-rupaka]').forEach(el => {
@@ -3565,4 +3568,6 @@ Rupaka.block('wheel', (b, ctx) => {
     document.body.dataset.frame = location.hash;
   };
   addEventListener('hashchange', go); go();
+  let i = -1;   // N plays the next frame of window.FRAMES, so a tool that can only press keys can film the demo
+  addEventListener('keydown', e => { if (e.key === 'n' && window.FRAMES?.length) location.hash = FRAMES[i = (i + 1) % FRAMES.length]; });
 });</script></body></html>
