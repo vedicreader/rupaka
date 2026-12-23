@@ -32,6 +32,7 @@ CASES = [
     (dict(fn='keyframes', **{'in': 'step'}, keys=[[1, 0], [2, 1], [3, 2]], ease='step', out='o'), dict(step=2.99), {}),
     (dict(fn='lookup', table='beats', key='beat', out='o'), dict(beat=1), dict(tables={'beats': [{'text': 'a'}, {'text': 'b'}]})),
     (dict(fn='expr', expr='sin(th) * 2 + x^2', out='o'), dict(th=0.5, x=3), {}),
+    (dict(fn='expr', expr='atan2(y, x) + asin(0.5) + acos(y) + atan(x)', out='o'), dict(x=-1, y=0.25), {}),
 ]
 
 @pytest.mark.parametrize('i', range(len(CASES)))

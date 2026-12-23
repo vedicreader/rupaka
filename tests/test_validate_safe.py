@@ -16,3 +16,11 @@ def test_the_good_spec_passes(): assert validate(D) == []
 def test_a_bad_prop_gives_one_clear_error(case):
     x = copy.deepcopy(D); BAD[case](x); errs = list(validate(x))
     assert len(errs) == 1 and 'is not a gate' not in errs[0], errs
+
+def test_constant_names_refused():
+    "A state key named e or pi is never read: a formula takes the constant. validate says so."
+    from rupaka.spec import demo, expr, readout
+    d = demo('k', 'K', state=dict(e=0.5), derive=[expr('1 - e', 'r')], blocks=[readout('{r:2}')])
+    assert [x for x in validate(d) if x.startswith('state.e:')]
+    d = demo('k', 'K', state=dict(a=1), derive=[expr('a', 'pi')], blocks=[readout('{pi:2}')])
+    assert [x for x in validate(d) if 'derive[0].out' in x]

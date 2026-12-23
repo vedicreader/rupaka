@@ -11,6 +11,10 @@
 - `axis` takes `equal`: one unit up is as long as one unit across, so a circle is round. The height comes from x and y.
 - Two new looks: `chalk` (a green board, in the hand font) and `studio` (a dark film look). Set them with `theme='chalk'` or `theme='studio'`, as for paper.
 - New gallery demos `sine-from-circle` and `gradient-descent`, both films.
+- Six science demos in the gallery: `central-dogma` (a DNA codon to mRNA to an amino acid), `dna-helix` (a film: the helix turns, opens and is read), `protein-dna-binding` (the binding curve, with Kd and binding together), `attention-weights` (attention scores to weights), `kepler-orbit` (a planet is fastest near the Sun) and `mars-retrograde` (Mars seems to go back when Earth passes it).
+- `expr` has `asin`, `acos`, `atan` and `atan2`, in JS and in Python.
+- `validate` refuses a state key or a derived key named `e` or `pi`, because a formula reads the constant and never the key.
+- A `point` whose value is off its axis hides, so the dot never sits outside the plot.
 - `tools/capture.py` draws a demo in six looks side by side and films it: one URL hash is one frame, and ffmpeg makes a GIF and an MP4.
 - `validate` gives errors and does not crash when a prop has the wrong type, for example `after` as a list or a gate `context` as a number.
 - `validate` refuses an `over` with more than 4000 points (`MAX_POINTS`), because a larger one hangs the page.

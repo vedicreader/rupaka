@@ -53,7 +53,7 @@ The learner predicts, locks in with Cmd+Return, sees the result, then moves the 
 
 ## Derived values
 
-`expr(formula, out)` computes one number. A formula has `+ - * / ^`, parentheses, number state keys, `sin cos tan exp log sqrt abs min max floor ceil round`, `pi` and `e`. `sin`, `cos` and `tan` take radians. A formula has no `%`, no comparison and no condition. `validate` refuses each of them.
+`expr(formula, out)` computes one number. A formula has `+ - * / ^`, parentheses, number state keys, `sin cos tan asin acos atan atan2 exp log sqrt abs min max floor ceil round`, `pi` and `e`. Angles are in radians. `atan2(y, x)` gives the angle of the point (x, y), from -pi to pi. A formula has no `%`, no comparison and no condition. `validate` refuses each of them.
 
 - Wrap an angle to one circle with `x - 360*floor(x/360)`.
 - Pick a case with `rules` (the first row of a table that matches) or `lookup` (a row of a table by key or position).

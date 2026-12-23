@@ -21,8 +21,8 @@ HASH_JS = """addEventListener('load', () => {
   const go = () => {
     let h; try { h = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { return; }
     document.querySelectorAll('[data-rupaka]').forEach(el => {
+      if (h.state) Rupaka.set(el, h.state);   // the inputs first, so a gate that predicts again gets its verdict for them
       for (const [g, p] of Object.entries(h.settle || {})) Rupaka.settle(el, g, p);
-      if (h.state) Rupaka.set(el, h.state);
     });
     document.body.dataset.frame = location.hash;
   };

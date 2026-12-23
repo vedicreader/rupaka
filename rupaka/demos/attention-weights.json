@@ -1,0 +1,95 @@
+{
+ "rupaka": 1,
+ "id": "attention-weights",
+ "concept": "scaled-dot-product-attention",
+ "title": "How attention picks words",
+ "ask": "The word \"sat\" looks at each word in the sentence. A score says how well two words match. Softmax turns the scores into weights.",
+ "state": {
+  "s": [
+   0.2,
+   2.5,
+   1.0,
+   0.4,
+   0.2,
+   1.5
+  ],
+  "t": 1.0
+ },
+ "derive": [
+  {
+   "fn": "softmax",
+   "in": "s",
+   "t": "t",
+   "labels": [
+    "The",
+    "cat",
+    "sat",
+    "on",
+    "the",
+    "mat"
+   ],
+   "out": "w"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "grid",
+   "bind": "s",
+   "label": "Scores of \"sat\" against each word",
+   "rows": [
+    "sat"
+   ],
+   "cols": [
+    "The",
+    "cat",
+    "sat",
+    "on",
+    "the",
+    "mat"
+   ],
+   "step": 0.5,
+   "min": -4,
+   "max": 4,
+   "cell": 60
+  },
+  {
+   "type": "gate",
+   "id": "g",
+   "prompt": "You divide every score by a larger number. What happens to the weights?",
+   "options": [
+    "They spread out more evenly",
+    "One word takes almost all the weight",
+    "They do not change"
+   ],
+   "answer": {
+    "is": "They spread out more evenly"
+   },
+   "why": "Say why, in one line.",
+   "hides": [
+    "w"
+   ]
+  },
+  {
+   "type": "slider",
+   "bind": "t",
+   "label": "Divide the scores by",
+   "min": 0.25,
+   "max": 8,
+   "step": 0.25,
+   "lock": "g"
+  },
+  {
+   "type": "bars",
+   "bind": "w",
+   "label": "Attention weights from \"sat\"",
+   "max": 1,
+   "digits": 2,
+   "after": "g"
+  },
+  {
+   "type": "caption",
+   "text": "Softmax uses the gaps between scores. Divide by a large number and the gaps shrink, so the weights spread out. A transformer divides by the square root of the key size. Without it, long vectors give huge scores and one word takes all the weight. Raise the score of \"mat\". When does \"mat\" pass \"cat\"?",
+   "after": "g"
+  }
+ ]
+}

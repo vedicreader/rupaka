@@ -106,7 +106,7 @@ def fmt(text, out): return dict(fn='fmt', text=text, out=out)
 _TOK = re.compile(r'\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_]\w*)|(\*\*|[-+*/^(),×÷−]))')
 _OPS = {'×': '*', '÷': '/', '−': '-', '**': '^'}
 def _jsround(x): return math.floor(x + .5)
-EXPR_FNS = dict(sin=math.sin, cos=math.cos, tan=math.tan, exp=math.exp, log=math.log, sqrt=math.sqrt, abs=abs,
+EXPR_FNS = dict(sin=math.sin, cos=math.cos, tan=math.tan, asin=math.asin, acos=math.acos, atan=math.atan, atan2=math.atan2, exp=math.exp, log=math.log, sqrt=math.sqrt, abs=abs,
                 min=min, max=max, floor=math.floor, ceil=math.ceil, round=_jsround)
 EXPR_CONSTS = dict(pi=math.pi, e=math.e)
 
@@ -642,6 +642,7 @@ def validate(spec) -> L:
     if not isinstance(spec.get('id'), str) or not spec.get('id'): err('id', 'needs a short id string')
     st, tables = spec.get('state') or {}, spec.get('tables') or {}
     if not isinstance(st, dict): err('state', 'must be an object'); st = {}
+    for k in st.keys() & EXPR_CONSTS.keys(): err(f'state.{k}', f'"{k}" is a constant in a formula, so no formula reads this key; use another name')
     if not isinstance(tables, dict): err('tables', 'must be an object'); tables = {}
     errs.extend(_check_profiles(spec.get('profiles', {})))
     if not isinstance(spec.get('blocks'), list) or not spec['blocks']: err('blocks', 'needs a list of blocks'); return errs
@@ -654,7 +655,7 @@ def validate(spec) -> L:
         p = f'derive[{i}]'
         if not isinstance(d, dict) or d.get('fn') not in fms: err(f'{p}.fn', f'"{d.get("fn") if isinstance(d, dict) else d}" is not a fn; use one of: {", ".join(fms)}'); continue
         if not isinstance(d.get('out'), str) or not d['out']: err(f'{p}.out', 'needs the key to write'); continue
-        if d['out'] in st or d['out'] in _SPECIAL: err(f'{p}.out', f'"{d["out"]}" is a state key or a reserved name; use a new key')
+        if d['out'] in st or d['out'] in _SPECIAL or d['out'] in EXPR_CONSTS: err(f'{p}.out', f'"{d["out"]}" is a state key or a reserved name; use a new key')
         deps[d['out']] = _props(fms[d['fn']], d, p, known, tables, err, skip=('fn', 'out'))
         if d['fn'] == 'keyframes': _check_keyframes(p, d, err)
         known.add(d['out'])
