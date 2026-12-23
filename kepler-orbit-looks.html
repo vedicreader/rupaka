@@ -2351,7 +2351,8 @@ Rupaka.block('point', (b, ctx) => {
     const x = +s.get(kx), y = ky ? +s.get(ky) : null, cx = P.X(x), cy = ky ? P.Y(y) : P.Y(0);
     [dot, ring].forEach(c => { c.setAttribute('cx', cx); c.setAttribute('cy', cy); });
     txt.setAttribute('x', cx); txt.setAttribute('y', cy - 14); txt.textContent = b.label ? `${b.label}${b.show === false ? '' : ` ${show(x, 2)}${ky ? `, ${show(y, 2)}` : ''}`}` : '';
-    g.style.visibility = Number.isFinite(x) && (!ky || Number.isFinite(y)) ? '' : 'hidden';
+    const inside = (v, [lo, hi]) => Number.isFinite(v) && v >= Math.min(lo, hi) && v <= Math.max(lo, hi);   // a value off the axis hides the dot, so it never sits outside the plot
+    g.style.visibility = inside(x, P.x) && (!ky || inside(y, P.y)) ? '' : 'hidden';
     if (drag) { g.setAttribute('aria-valuenow', x); g.setAttribute('aria-valuetext', ky ? `x ${show(x, 2)}, y ${show(y, 2)}` : show(x, 2)); }
   });
   return g;
