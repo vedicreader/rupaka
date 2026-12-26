@@ -25,7 +25,9 @@
   };
   Rupaka.block('axis', (b, ctx) => {
     const {el, sv, show} = Rupaka, [x0, x1] = b.x || [-5, 5], line = !b.y, [y0, y1] = b.y || [0, 1], noy = !line && b.yaxis === false;   // noy: a side view, with the x scale only
-    const W = 600, H = line ? 80 : (b.height || 360), L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    const W = 600, L = line || noy ? 16 : 40, Rm = 16, T = line ? 30 : 12, B = line ? 30 : 28;
+    // equal: one unit up is as long as one unit across, so a circle is round. The height comes from the ranges.
+    const H = line ? 80 : b.equal ? Math.round((W - L - Rm) * (b.y[1] - b.y[0]) / (b.x[1] - b.x[0])) + T + B : (b.height || 360);
     const X = v => L + (v - x0) / (x1 - x0) * (W - L - Rm), Y = v => line ? T : T + (y1 - v) / (y1 - y0) * (H - T - B);
     const plane = {X, Y, line, W, H, x: [x0, x1], y: [y0, y1], invX: px => x0 + (px - L) / (W - L - Rm) * (x1 - x0), invY: py => y1 - (py - T) / (H - T - B) * (y1 - y0)};
     const id = `rk-clip-${++seq}`;

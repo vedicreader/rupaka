@@ -32,6 +32,19 @@
   box-shadow: 0 0 0 1px hsl(38 30% 84%), 0 10px 28px hsl(30 30% 20% / .10);
 }
 [data-rk-theme="paper"] .rk .rk-title { font-size: 26px; }
+/* chalk and studio: two dark looks for a class or a film. A host puts data-rk-theme="chalk" or "studio" on the demo or a parent. */
+[data-rk-theme="chalk"] .rk, [data-rk-theme="studio"] .rk { color-scheme: dark; background: var(--rk-bg); padding: var(--rk-s5); border-radius: var(--rk-r); }
+[data-rk-theme="chalk"] .rk {
+  --rk-bg: var(--rk-chalk); --rk-fg: var(--rk-chalk-ink); --rk-ink2: var(--rk-chalk-ink2); --rk-mute: var(--rk-chalk-mute); --rk-line: var(--rk-chalk-line);
+  --rk-acc: var(--rk-chalk-acc); --rk-ok: var(--rk-chalk-ok); --rk-no: var(--rk-chalk-no); --rk-in: var(--rk-chalk-in); --rk-out: var(--rk-chalk-out);
+  --rk-serif: var(--rk-hand); --rk-head: var(--rk-serif); --rk-r-box: 14px 4px 12px 5px / 5px 12px 4px 14px; --rk-sketch: inline; font-size: 19px;
+  background-image: radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--rk-fg) 5%, transparent), transparent 60%);
+}
+[data-rk-theme="studio"] .rk {
+  --rk-bg: var(--rk-studio); --rk-fg: var(--rk-studio-ink); --rk-ink2: var(--rk-studio-ink2); --rk-mute: var(--rk-studio-mute); --rk-line: var(--rk-studio-line);
+  --rk-acc: var(--rk-studio-acc); --rk-ok: var(--rk-studio-ok); --rk-no: var(--rk-studio-no); --rk-in: var(--rk-studio-in); --rk-out: var(--rk-studio-out);
+  --rk-serif: var(--rk-sans); --rk-head: var(--rk-sans);
+}
 .rk-title { font: 400 22px/1.3 var(--rk-head); margin: 0 0 var(--rk-s1); color: var(--rk-fg); }
 .rk-ask { color: var(--rk-ink2); margin: 0; }
 .rk strong { color: var(--rk-fg); font-weight: 600; }   /* the **bold** of a rich text (Rupaka.rich) */
@@ -63,7 +76,7 @@
 .rk .rk-b[data-rk-step]:not([hidden], svg, svg *) { animation: rk-draw var(--rk-dur-3) var(--rk-ease) backwards; }
 @keyframes rk-draw { from { clip-path: inset(0 100% 0 0); translate: 0 4px; } to { clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .rk *, .rk *::before, .rk *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+  .rk *, .rk *::before, .rk *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 }
 .rk button:focus-visible { outline: 2px solid var(--rk-acc); outline-offset: 2px; }
 .rk [hidden] { display: none !important; }

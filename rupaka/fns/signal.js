@@ -1,7 +1,7 @@
 /* sample and dft: signals from a formula in time. `sample` takes the value at each tick of a rate; `dft` gives the strength of each whole frequency.
    Both read the formula with Rupaka.expr, so there is no eval. The Python twins are in nbs/00_spec.ipynb. */
 (() => {
-  const cache = {}, f_of = src => cache[src] ||= Rupaka.expr(src), num = (d, st, k) => +(typeof d[k] === 'number' ? d[k] : st[d[k]]);
+  const cache = Object.create(null), f_of = src => cache[src] ||= Rupaka.expr(src), num = (d, st, k) => +(typeof d[k] === 'number' ? d[k] : st[d[k]]);
   // sample: the points {x, y} of the formula at x = lo, lo + 1/rate, ... up to hi, with `over: {"t": [lo, hi]}`.
   Rupaka.fn('sample', (d, st) => {
     const f = f_of(d.expr), [name, [lo, hi]] = Object.entries(d.over)[0], rate = num(d, st, 'rate');

@@ -80,6 +80,7 @@ Rupaka.block('plot', (b, ctx) => {
     last = xs;
     if (guess) queueMicrotask(() => tag(xs));   // after the dots and labels beside it have moved
     dots.replaceChildren(...(b.dots ? xs.filter(p => Number.isFinite(p.y)).map(p => sv('circle', {cx: P.X(p.x), cy: P.Y(p.y), r: 3.5})) : []));
+    g.toggleAttribute('data-rk-empty', b.dots ? !dots.childElementCount : !d.includes('L'));   // under two points: nothing to draw yet, on purpose, so check does not call it a broken block
   });
   return g;
 });

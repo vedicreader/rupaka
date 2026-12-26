@@ -116,15 +116,19 @@ def repair_prompt(spec, errors) -> str:
             + '\n\nFix only these errors. Keep the rest, and keep the concrete case and the plain words of the text. Return the whole spec as JSON only.')
 
 # %% ../nbs/03_agent.ipynb #c019
+def _obj(o):
+    if not isinstance(o, dict): raise ValueError('the reply is not a JSON object')
+    return o
+
 def parse_json(s:str) -> dict:
     "The first JSON object in `s`. Raise `ValueError` when there is none."
     s = s.strip()
     if (m := re.search(r'```(?:json)?\s*(.*?)```', s, re.S)): s = m.group(1).strip()
-    try: return json.loads(s)
+    try: return _obj(json.loads(s))
     except json.JSONDecodeError: pass
     i, j = s.find('{'), s.rfind('}')
     if 0 <= i < j:
-        try: return json.loads(s[i:j + 1])
+        try: return _obj(json.loads(s[i:j + 1]))
         except json.JSONDecodeError as e: raise ValueError(f'the reply is not valid JSON: {e}') from None
     raise ValueError('the reply has no JSON object')
 
@@ -145,7 +149,8 @@ def author(concept, ask, first_error:str='', examples=None, check=True, repairs:
         except ValueError as e: spec, errs = None, [f'reply: {e}']
         else:
             spec = {**spec, 'rupaka': SCHEMA, 'id': spec.get('id') or slug, 'concept': slug}
-            errs = list(validate(spec))
+            try: errs = list(validate(spec))
+            except Exception as e: errs = [f'spec: {e}']   # a bug in validate must not stop the repair
             if not errs and check: errs = list(check(spec).errors)
             if not errs:
                 if best is not None: return spec if n(spec) < n(best) else best   # the plain repair is done

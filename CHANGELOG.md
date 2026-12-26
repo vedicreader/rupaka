@@ -2,6 +2,31 @@
 
 <!-- do not remove -->
 
+## 0.0.25
+
+- New builders `film` and `beat`: an explainer in beats, as a manim scene is. Each beat says one line and moves values to new targets. `film` makes a timeline on `step`, a `keyframes` fn for each value that moves, and a caption that says the line of the beat now. It needs a start value for each value that moves.
+- New builders `timeline`, `layers`, `layer` and `block` (any block by its type).
+- `timeline` takes `autoplay`: it plays one time when it first comes into view. It never plays by itself when the learner asks for reduced motion.
+- A `timeline` that plays stops when its lock comes back, for example after Try another.
+- `axis` takes `equal`: one unit up is as long as one unit across, so a circle is round. The height comes from x and y.
+- Two new looks: `chalk` (a green board, in the hand font) and `studio` (a dark film look). Set them with `theme='chalk'` or `theme='studio'`, as for paper.
+- New gallery demos `sine-from-circle` and `gradient-descent`, both films.
+- Six science demos in the gallery: `central-dogma` (a DNA codon to mRNA to an amino acid), `dna-helix` (a film: the helix turns, opens and is read), `protein-dna-binding` (the binding curve, with Kd and binding together), `attention-weights` (attention scores to weights), `kepler-orbit` (a planet is fastest near the Sun) and `mars-retrograde` (Mars seems to go back when Earth passes it).
+- `expr` has `asin`, `acos`, `atan` and `atan2`, in JS and in Python.
+- `validate` refuses a state key or a derived key named `e` or `pi`, because a formula reads the constant and never the key.
+- A `point` whose value is off its axis hides, so the dot never sits outside the plot.
+- `tools/capture.py` draws a demo in six looks side by side and films it: one URL hash is one frame, and ffmpeg makes a GIF and an MP4.
+- `validate` gives errors and does not crash when a prop has the wrong type, for example `after` as a list or a gate `context` as a number.
+- `validate` refuses an `over` with more than 4000 points (`MAX_POINTS`), because a larger one hangs the page.
+- `parse_json` refuses a reply that is not a JSON object, and `author` repairs a spec that makes `validate` fail.
+- `check` makes the file name of a shot from the spec id with only letters, digits and dashes.
+- The `rrf`, `softmax` and `rules` fns break ties in the same order in JS and in Python. `rules` reads a missing input as null and an emoji as one code point on both sides, and `true` does not match 1. A formula or an id such as `toString` no longer reads from the object prototype.
+- One block that fails to draw no longer stops the other blocks.
+- ⌘↩ in a gate locks in that gate. Before, it tried only the first open gate of the demo, so it did nothing in a second gate.
+- The board link check refuses `/\host`, which a browser reads as another site.
+- With reduced motion, the parts of a flow and a pair show at once.
+- A spec value in a `style` attribute (`pixels` size, `scene` height, `layer` tone) is read as a number first.
+
 ## 0.0.24
 
 - `listen` shows a level meter and a count of the strokes it hears (Heard 7 strokes) as soon as the microphone is on, before any round.

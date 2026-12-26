@@ -159,7 +159,7 @@
     const leads = sv('svg', {class: 'leads', 'aria-hidden': 'true'});
     const msg = el('p', {class: 'rk-note msg', hidden: true});
     const stage = el('div', {class: 'stage', tabindex: 0, role: 'group', 'aria-roledescription': '3D scene',
-                             'aria-label': b.label || 'A 3D scene', 'data-look': look, style: `height: ${b.height ?? 380}px`}, cv, leads, chips, S.gripBox, msg);
+                             'aria-label': b.label || 'A 3D scene', 'data-look': look, style: `height: ${+b.height || 380}px`}, cv, leads, chips, S.gripBox, msg);
     const sr = el('ul', {class: 'rk-sr'});
     nodes.forEach(n => (n.classList.contains('rk-chip') ? chips : sr).append(n));
 

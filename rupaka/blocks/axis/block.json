@@ -13,6 +13,7 @@
     "xlabel": {"type": "str"},
     "ylabel": {"type": "str"},
     "yaxis": {"type": "bool", "default": true, "doc": "false hides the y numbers, the y grid and the vertical axis line, for a side view of a thing such as a lever, where y has no meaning"},
+    "equal": {"type": "bool", "default": false, "since": "0.0.25", "doc": "one unit up is as long as one unit across, so a circle is round and an angle is true; the height comes from x and y"},
     "height": {"type": "num", "default": 360, "doc": "the height in SVG units; the width is 600. For a picture where one unit across must be one unit up, such as vectors, set the height so that both scales match"},
     "label": {"type": "str"},
     "blocks": {"type": "blocks", "req": true, "doc": "point, plot and arrow blocks only. An arrow shows a vector, a force or a velocity from one place to another", "only": ["point", "plot", "arrow"]}

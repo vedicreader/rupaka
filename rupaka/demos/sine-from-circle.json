@@ -1,0 +1,261 @@
+{
+ "rupaka": 1,
+ "id": "sine-from-circle",
+ "mode": "learn",
+ "concept": "sine-wave",
+ "title": "Sine from a circle",
+ "state": {
+  "step": 1
+ },
+ "derive": [
+  {
+   "fn": "keyframes",
+   "in": "step",
+   "keys": [
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0,
+     "inout"
+    ],
+    [
+     2.7,
+     1.5708
+    ],
+    [
+     3,
+     1.5708,
+     "inout"
+    ],
+    [
+     3.7,
+     3.1416
+    ],
+    [
+     4,
+     3.1416,
+     "inout"
+    ],
+    [
+     4.7,
+     6.2832
+    ]
+   ],
+   "out": "th"
+  },
+  {
+   "fn": "keyframes",
+   "in": "step",
+   "keys": [
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "ease": "step",
+   "out": "beat"
+  },
+  {
+   "fn": "lookup",
+   "table": "beats",
+   "key": "beat",
+   "out": "say"
+  },
+  {
+   "fn": "expr",
+   "expr": "cos(th)",
+   "out": "px"
+  },
+  {
+   "fn": "expr",
+   "expr": "sin(th)",
+   "out": "py"
+  },
+  {
+   "fn": "expr",
+   "expr": "sin(x)",
+   "over": {
+    "x": [
+     0,
+     6.2832,
+     121
+    ]
+   },
+   "out": "wave"
+  },
+  {
+   "fn": "expr",
+   "expr": "sin(x) + 0 * sqrt(th - x)",
+   "over": {
+    "x": [
+     0,
+     6.2832,
+     121
+    ]
+   },
+   "out": "trace"
+  },
+  {
+   "fn": "expr",
+   "expr": "sqrt(1 - x^2)",
+   "over": {
+    "x": [
+     -1,
+     1,
+     401
+    ]
+   },
+   "out": "top"
+  },
+  {
+   "fn": "expr",
+   "expr": "-sqrt(1 - x^2)",
+   "over": {
+    "x": [
+     -1,
+     1,
+     401
+    ]
+   },
+   "out": "bottom"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "row",
+   "blocks": [
+    {
+     "type": "axis",
+     "x": [
+      -1.5,
+      1.5
+     ],
+     "y": [
+      -1.5,
+      1.5
+     ],
+     "blocks": [
+      {
+       "type": "plot",
+       "series": "top",
+       "tone": "mute"
+      },
+      {
+       "type": "plot",
+       "series": "bottom",
+       "tone": "mute"
+      },
+      {
+       "type": "point",
+       "x": "px",
+       "y": "py",
+       "label": "P"
+      }
+     ],
+     "xstep": 0.5,
+     "ystep": 0.5,
+     "equal": true
+    },
+    {
+     "type": "axis",
+     "x": [
+      0,
+      6.2832
+     ],
+     "y": [
+      -1.5,
+      1.5
+     ],
+     "blocks": [
+      {
+       "type": "plot",
+       "series": "wave",
+       "tone": "mute"
+      },
+      {
+       "type": "plot",
+       "series": "trace"
+      },
+      {
+       "type": "point",
+       "x": "th",
+       "y": "py",
+       "label": "P"
+      }
+     ],
+     "xstep": 1,
+     "ystep": 0.5,
+     "height": 584,
+     "xlabel": "angle"
+    }
+   ]
+  },
+  {
+   "type": "readout",
+   "text": "height = sin({th:2}) = {py:2}"
+  },
+  {
+   "type": "caption",
+   "text": "{say.text}"
+  },
+  {
+   "type": "timeline",
+   "bind": "step",
+   "min": 1,
+   "max": 5,
+   "step": 0.01,
+   "label": "Beat",
+   "speed": 0.3333333333333333,
+   "markers": [
+    {
+     "t": 1,
+     "label": "Circle"
+    },
+    {
+     "t": 2,
+     "label": "Quarter"
+    },
+    {
+     "t": 3,
+     "label": "Half"
+    },
+    {
+     "t": 4,
+     "label": "Full"
+    }
+   ],
+   "autoplay": true
+  }
+ ],
+ "tables": {
+  "beats": [
+   {
+    "text": "A point sits on a circle of radius 1."
+   },
+   {
+    "text": "The point turns a quarter turn. Its height is now 1."
+   },
+   {
+    "text": "After a half turn, the height is 0 again."
+   },
+   {
+    "text": "After a full turn, the point is back at the start."
+   }
+  ]
+ }
+}

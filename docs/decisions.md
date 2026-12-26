@@ -52,3 +52,11 @@ The first design and plan (26 October 2026) are in the git history under `docs/s
 - **Textures travel with three.js.** `earth.jpg` and `moon.jpg` ride in the three.js bundle as data URIs (about 120 KB), so hosts serve no new file. The sun is a shader. `tools/live_author.py` asks a real model for demos and checks them.
 - **The scene parts know no subject.** Each new part must work in a demo of a second field before it ships: the gallery has a circuit, attention arcs, a globe, a map, vectors and a throw next to the sky. A colour or a font in a part comes from the theme, and only a picture of a real thing (the stars, the Sun, the air of Earth) keeps its own colours. (0.0.19)
 - **A place that is left out is the centre of the world.** In `globe` coords, `[0, 0, 0]` is a point on the ball, so a missing `at` or `about` does not go through the coords. (0.0.19)
+
+## Films and looks (0.0.25)
+
+- **A film is plain data.** `film` writes a timeline on `step`, `keyframes` fns and a caption. The runtime has no film code of its own, so a model can write the same JSON and `validate` checks it as any explainer.
+  Why: one more concept in the runtime is one more thing to keep in step with Python. (0.0.25) `film` in `nbs/00_spec.ipynb`.
+- **A beat moves in the first part of its step, then holds.** `move` (0.7 by default) is the part that moves, so the learner sees the result before the next line. A block with `step=n` shows when beat n starts.
+- **A look is CSS only.** paper, chalk and studio set the `--rk-*` vars on `.rk`. `tests/test_themes.py` checks the contrast of each token.
+- **Capture with the host API.** `tools/capture.py` sets each frame with `Rupaka.set` and `Rupaka.settle` from the URL hash, so any browser that can open a page can film a demo.

@@ -13,6 +13,7 @@
     "step": {"type": "num", "default": 1},
     "speed": {"type": "num", "min": 0, "doc": "how much the time grows in each second of play; a tenth of the range if left out"},
     "loop": {"type": "bool", "default": false, "doc": "play starts again at the end"},
+    "autoplay": {"type": "bool", "default": false, "since": "0.0.25", "doc": "play once when the bar first comes into view, as a film; never when the learner asks for reduced motion"},
     "markers": {"type": "list", "doc": "[{\"t\": time, \"label\": name}] with names of at most 24 characters; they show on the bar and the learner can jump to them"}
   }
 }

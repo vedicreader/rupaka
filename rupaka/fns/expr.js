@@ -1,9 +1,9 @@
 /* expr: a formula in a tiny safe grammar: numbers, names, + - * / ^, parentheses, and the functions
-   sin cos tan exp log sqrt abs min max floor ceil round. Names are state keys; `over: {x: [min, max, n]}` gives a series of {x, y}.
+   sin cos tan asin acos atan atan2 exp log sqrt abs min max floor ceil round. Names are state keys; `over: {x: [min, max, n]}` gives a series of {x, y}.
    There is no eval: the text is parsed to a tree, and only own state keys can be read.
    `Rupaka.expr(src, fns)` also allows the functions in `fns`, by name; `field` adds noise this way. */
 (() => {
-  const FN = {sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, log: Math.log, sqrt: Math.sqrt, abs: Math.abs,
+  const FN = {sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2, exp: Math.exp, log: Math.log, sqrt: Math.sqrt, abs: Math.abs,
               min: Math.min, max: Math.max, floor: Math.floor, ceil: Math.ceil, round: Math.round};
   const K = {pi: Math.PI, e: Math.E}, OPS = {'×': '*', '÷': '/', '−': '-', '**': '^'};
   const lex = src => {
@@ -46,7 +46,7 @@
     if (p < ts.length) throw new Error(`expr: "${src}" has extra text at "${ts[p].v}"`);
     return f;
   };
-  const cache = {};
+  const cache = Object.create(null);   // a formula such as "toString" must not hit Object.prototype
   Rupaka.expr = parse;
   Rupaka.fn('expr', (d, st) => {
     const f = cache[d.expr] ||= parse(d.expr);

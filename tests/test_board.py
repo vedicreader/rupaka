@@ -1,5 +1,5 @@
 "The board of the screen guide (static/board.js): the vendored pen libraries, the rules that keep model text out of the page code, and its marks and side panel in headless Chromium."
-import hashlib, re, pytest
+import hashlib, json, re, shutil, subprocess, pytest
 from rupaka.board import assets, bundle, LIBS
 from rupaka.render import font_css, STATIC
 
@@ -18,7 +18,18 @@ def test_model_text_goes_in_as_text():
     "board.js never writes HTML: each say, label, quote and title goes in with textContent, and a link is http(s) or a local path."
     js = (STATIC/'board.js').read_text()
     assert 'innerHTML' not in js and 'insertAdjacentHTML' not in js and 'outerHTML' not in js and 'eval(' not in js
-    assert 'textContent' in js and "noopener" in js and r"/^(https?:\/\/|\/(?!\/))/" in js
+    assert 'textContent' in js and "noopener" in js
+
+NODE = shutil.which('node')
+
+@pytest.mark.skipif(not NODE, reason='needs node')
+def test_a_link_is_http_or_a_local_path():
+    "safeHref takes http(s) and a path on this site; a backslash path (/\\x.com), // and javascript: go to no other site."
+    js = (STATIC/'board.js').read_text()
+    defs = '\n'.join(l for l in js.splitlines() if l.strip().startswith(('const local =', 'const safeHref =')))
+    cases = ['https://a.org/x', '/notes/1', '//evil.com', '/\\evil.com', 'javascript:alert(1)', '/a\nb', '']
+    out = subprocess.run([NODE, '-e', defs + f'\nconsole.log(JSON.stringify({json.dumps(cases)}.map(safeHref)))'], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, True, False, False, False, False, False]
 
 def test_the_panel_is_on_the_paper_of_the_demos():
     "The side panel takes the paper tokens that the paper theme of a demo takes: one look."

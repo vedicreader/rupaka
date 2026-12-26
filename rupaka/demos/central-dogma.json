@@ -1,0 +1,208 @@
+{
+ "rupaka": 1,
+ "id": "central-dogma",
+ "concept": "genetic-code",
+ "title": "DNA to RNA to protein",
+ "ask": "A gene is read three letters at a time. Each group of three is a codon. Pick a DNA codon and predict the amino acid.",
+ "state": {
+  "c": "ATG"
+ },
+ "derive": [
+  {
+   "fn": "lookup",
+   "table": "rnas",
+   "key": "c",
+   "by": "dna",
+   "out": "r"
+  },
+  {
+   "fn": "rules",
+   "table": "code",
+   "in": [
+    "c"
+   ],
+   "out": "aa",
+   "alts": 4
+  }
+ ],
+ "blocks": [
+  {
+   "type": "flow",
+   "nodes": [
+    {
+     "id": "d",
+     "text": "DNA"
+    },
+    {
+     "id": "r",
+     "text": "mRNA"
+    },
+    {
+     "id": "b",
+     "text": "ribosome"
+    },
+    {
+     "id": "p",
+     "text": "protein"
+    }
+   ],
+   "edges": [
+    {
+     "from": "d",
+     "to": "r",
+     "text": "copy"
+    },
+    {
+     "from": "r",
+     "to": "b",
+     "text": "move out"
+    },
+    {
+     "from": "b",
+     "to": "p",
+     "text": "read"
+    }
+   ],
+   "label": "The path of a gene"
+  },
+  {
+   "type": "choice",
+   "bind": "c",
+   "options": [
+    "ATG",
+    "TGG",
+    "GCA",
+    "TTC",
+    "AAA",
+    "TAA"
+   ],
+   "label": "DNA codon (coding strand)"
+  },
+  {
+   "type": "pair",
+   "cells": [
+    "{c}"
+   ],
+   "to": "{r.rna}",
+   "heads": [
+    "DNA",
+    "mRNA"
+   ],
+   "n": 1
+  },
+  {
+   "type": "gate",
+   "id": "g",
+   "prompt": "Which amino acid does this codon give?",
+   "options": {
+    "from": "aa.alts"
+   },
+   "answer": "aa.out",
+   "why": "Say why, in one line.",
+   "context": "For DNA codon **{c}**:",
+   "again": true
+  },
+  {
+   "type": "pair",
+   "cells": [
+    "{r.rna}"
+   ],
+   "to": "{aa.out}",
+   "heads": [
+    "mRNA",
+    "amino acid"
+   ],
+   "n": 2,
+   "after": "g"
+  },
+  {
+   "type": "caption",
+   "text": "To make mRNA, the cell copies the DNA and puts U where DNA has T. The ribosome reads the mRNA codon and adds **{aa.out}**. {aa.why} Pick another codon. Which two codons differ by one letter but give the same amino acid?",
+   "after": "g"
+  }
+ ],
+ "tables": {
+  "code": [
+   {
+    "when": {
+     "c": [
+      "ATG"
+     ]
+    },
+    "out": "Met (methionine)",
+    "why": "It is also the start signal. The ribosome starts each protein here."
+   },
+   {
+    "when": {
+     "c": [
+      "TGG"
+     ]
+    },
+    "out": "Trp (tryptophan)",
+    "why": "Only this one codon gives tryptophan."
+   },
+   {
+    "when": {
+     "c": [
+      "GCA"
+     ]
+    },
+    "out": "Ala (alanine)",
+    "why": "Four codons give alanine. Only the last letter changes."
+   },
+   {
+    "when": {
+     "c": [
+      "TTC"
+     ]
+    },
+    "out": "Phe (phenylalanine)",
+    "why": "UUU gives phenylalanine too, so a change in the last letter does no harm here."
+   },
+   {
+    "when": {
+     "c": [
+      "AAA"
+     ]
+    },
+    "out": "Lys (lysine)",
+    "why": "An A stays an A. Only T changes, to U."
+   },
+   {
+    "when": {
+     "c": [
+      "TAA"
+     ]
+    },
+    "out": "Stop (no amino acid)",
+    "why": "This is a stop codon. The ribosome lets go of the protein here."
+   }
+  ],
+  "rnas": [
+   {
+    "dna": "ATG",
+    "rna": "AUG"
+   },
+   {
+    "dna": "TGG",
+    "rna": "UGG"
+   },
+   {
+    "dna": "GCA",
+    "rna": "GCA"
+   },
+   {
+    "dna": "TTC",
+    "rna": "UUC"
+   },
+   {
+    "dna": "AAA",
+    "rna": "AAA"
+   },
+   {
+    "dna": "TAA",
+    "rna": "UAA"
+   }
+  ]
+ }
+}

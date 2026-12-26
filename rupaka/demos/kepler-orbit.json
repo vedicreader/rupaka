@@ -1,0 +1,194 @@
+{
+ "rupaka": 1,
+ "id": "kepler-orbit",
+ "concept": "kepler-second-law",
+ "title": "Where a planet moves fastest",
+ "ask": "A planet goes round the Sun on an ellipse. The Sun is not at the centre. It is at one focus.",
+ "state": {
+  "m": 0.0,
+  "ecc": 0.5,
+  "sx": 0,
+  "sy": 0
+ },
+ "derive": [
+  {
+   "fn": "expr",
+   "expr": "m + ecc * sin(m)",
+   "out": "e0"
+  },
+  {
+   "fn": "expr",
+   "expr": "e0 - (e0 - ecc * sin(e0) - m) / (1 - ecc * cos(e0))",
+   "out": "e1"
+  },
+  {
+   "fn": "expr",
+   "expr": "e1 - (e1 - ecc * sin(e1) - m) / (1 - ecc * cos(e1))",
+   "out": "e2"
+  },
+  {
+   "fn": "expr",
+   "expr": "e2 - (e2 - ecc * sin(e2) - m) / (1 - ecc * cos(e2))",
+   "out": "e3"
+  },
+  {
+   "fn": "expr",
+   "expr": "e3 - (e3 - ecc * sin(e3) - m) / (1 - ecc * cos(e3))",
+   "out": "ea"
+  },
+  {
+   "fn": "expr",
+   "expr": "cos(ea) - ecc",
+   "out": "px"
+  },
+  {
+   "fn": "expr",
+   "expr": "sqrt(1 - ecc^2) * sin(ea)",
+   "out": "py"
+  },
+  {
+   "fn": "expr",
+   "expr": "1 - ecc * cos(ea)",
+   "out": "r"
+  },
+  {
+   "fn": "expr",
+   "expr": "sqrt(2 / r - 1)",
+   "out": "v"
+  },
+  {
+   "fn": "expr",
+   "expr": "sqrt(1 - ecc^2) * sqrt(1 - (x + ecc)^2)",
+   "over": {
+    "x": [
+     -1.9,
+     1.1,
+     601
+    ]
+   },
+   "out": "top"
+  },
+  {
+   "fn": "expr",
+   "expr": "-sqrt(1 - ecc^2) * sqrt(1 - (x + ecc)^2)",
+   "over": {
+    "x": [
+     -1.9,
+     1.1,
+     601
+    ]
+   },
+   "out": "bot"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "gate",
+   "id": "g",
+   "prompt": "Where on its orbit does the planet move fastest?",
+   "options": [
+    "Nearest the Sun",
+    "Farthest from the Sun",
+    "It keeps the same speed"
+   ],
+   "answer": {
+    "is": "Nearest the Sun"
+   },
+   "why": "Say why, in one line.",
+   "hides": [
+    "v"
+   ]
+  },
+  {
+   "type": "axis",
+   "x": [
+    -1.9,
+    1.1
+   ],
+   "y": [
+    -1.05,
+    1.05
+   ],
+   "blocks": [
+    {
+     "type": "plot",
+     "series": "top",
+     "label": "orbit",
+     "tone": "mute"
+    },
+    {
+     "type": "plot",
+     "series": "bot",
+     "label": "orbit",
+     "tone": "mute"
+    },
+    {
+     "type": "arrow",
+     "to": [
+      "px",
+      "py"
+     ],
+     "from": [
+      "sx",
+      "sy"
+     ],
+     "head": false,
+     "tone": "mute",
+     "dash": true,
+     "after": "g"
+    },
+    {
+     "type": "point",
+     "x": "sx",
+     "y": "sy",
+     "label": "Sun",
+     "show": false,
+     "drag": false
+    },
+    {
+     "type": "point",
+     "x": "px",
+     "y": "py",
+     "label": "planet",
+     "show": false,
+     "after": "g"
+    }
+   ],
+   "xstep": 0.5,
+   "ystep": 0.5,
+   "equal": true,
+   "xlabel": "x (AU)",
+   "ylabel": "y (AU)"
+  },
+  {
+   "type": "timeline",
+   "bind": "m",
+   "min": 0,
+   "max": 6.2832,
+   "step": 0.01,
+   "label": "Time",
+   "speed": 0.5,
+   "loop": true,
+   "after": "g"
+  },
+  {
+   "type": "readout",
+   "text": "distance {r:2} AU, speed {v:2}",
+   "after": "g"
+  },
+  {
+   "type": "slider",
+   "bind": "ecc",
+   "label": "How flat the orbit is (e)",
+   "min": 0,
+   "max": 0.8,
+   "step": 0.05,
+   "lock": "g"
+  },
+  {
+   "type": "caption",
+   "text": "Near the Sun, gravity pulls harder, so the planet speeds up. The line from the Sun to the planet sweeps the same area in each day. A short line must sweep fast to cover the same area. Set e to 0. What happens to the speed?",
+   "after": "g"
+  }
+ ]
+}

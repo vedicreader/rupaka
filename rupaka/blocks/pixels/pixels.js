@@ -3,7 +3,7 @@
    it is the aria-label of the canvas and shows above it. */
 Rupaka.block('pixels', (b, ctx) => {
   const {el, fmt} = Rupaka, s = ctx.s;
-  const cv = el('canvas', {role: 'img', width: 0, height: 0, style: `width: ${b.size ?? 256}px`});
+  const cv = el('canvas', {role: 'img', width: 0, height: 0, style: `width: ${+b.size || 256}px`});
   const lbl = b.label ? el('span', {class: 'rk-lbl', 'aria-hidden': 'true'}) : null;
   const rgb = v => Rupaka.rgb(cv, v);
   s.on(() => {
