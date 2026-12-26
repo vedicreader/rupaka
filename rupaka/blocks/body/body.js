@@ -1,9 +1,10 @@
 /* body: one part of a scene: a shape, or a group that holds bodies. `in` nests it; `at` is in the frame of its parent; `rot` turns it about `pivot`.
    A state key in at, rot, scale, angle, t or arc moves it. `texture` wraps earth, moon or a live sun; `glow` adds a halo; `light` makes it a lamp.
-   `drag` gives a grip that writes the state key `to`: an angle (orbit) or a place along x, y or z of `at`. */
+   `drag` gives a grip that writes the state key `to`: an angle (orbit) or a place along x, y or z of `at`.
+   kind `mesh` draws a shape that sculta made: `mesh` holds the baked shapes and `frame` (a number or a key) picks one. */
 (() => {
   const R = Rupaka, SIZE = {box: [1, 1, 1], cylinder: [.5, 1], cone: [.5, 1], sphere: [.5], capsule: [.25, 1], torus: [.5, .15], plane: [1, 1], ring: [.6, 1],
-                disc: [.5], map: [], globe: [], group: []};
+                disc: [.5], map: [], globe: [], mesh: [], group: []};
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI, wrap = a => ((a + 540) % 360 + 360) % 360 - 180;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const hasKey = v => Array.isArray(v) && v.some(x => typeof x === 'string');
@@ -38,6 +39,16 @@
     const out = new T.BufferGeometry();
     out.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); out.setIndex(idx); out.computeVertexNormals();
     return out;
+  }
+  // A baked shape {p, i}: base64 float32 places and uint32 corners, from sculta's GLB. The normals come back from the corners,
+  // and sculta splits the corners at a sharp edge, so a gear tooth keeps its edges and a bore stays round.
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  const pick = (b, f) => clamp(Math.round(Number(f) || 0), 0, b.mesh.length - 1);
+  function baked(T, b, f) {
+    const m = b.mesh[pick(b, f)], g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(bytes(m.p)), 3)); g.setIndex(new T.BufferAttribute(new Uint32Array(bytes(m.i)), 1));
+    g.computeVertexNormals();
+    return g;
   }
   function shape(T, b, arc = [0, 360]) {
     const z = Object.assign([...SIZE[b.kind]], b.size || []);
@@ -176,11 +187,13 @@
     if (!Object.hasOwn(SIZE, b.kind)) throw new Error(`"${b.kind}" is not a body kind; use one of: ${Object.keys(SIZE).join(', ')}`);
     if (b.in && !S.ids.has(b.in)) throw new Error(`the body "${b.id}" is in "${b.in}", which is not a body`);
     if (b.kind === 'map' && !b.uv) throw new Error(`the map "${b.id}" needs uv: [lon0, lat0, lon1, lat1]`);
+    if (b.kind === 'mesh' && !b.mesh?.length) throw new Error(`the mesh "${b.id}" has no baked shapes: bake the spec with rupaka.sculpt first`);
     if (b.drag && !b.to) throw new Error(`the body "${b.id}" has drag, so it needs "to": the state key that it writes`);
-    const dyn = [b.at, b.pivot, b.scale].some(hasKey) || !!b.along || !!b.spin || b.orbit != null, live = hasKey(b.arc);
+    const dyn = [b.at, b.pivot, b.scale].some(hasKey) || !!b.along || !!b.spin || b.orbit != null, live = hasKey(b.arc), flip = b.kind === 'mesh' && typeof b.frame === 'string';
+    const geos = new Map(), geo = f => { const k = pick(b, f); if (!geos.has(k)) geos.set(k, baked(S.T, b, k)); return geos.get(k); };   // one geometry per shape, kept
     const arc = () => { const [a, c] = b.arc ? b.arc.map(x => S.num(x)) : [0, 360]; return [a, Math.min(360, Math.max(.01, c - a)) + a]; };
     const mid = () => b.kind === 'map' ? [(b.uv[0] + b.uv[2]) / 2, (b.uv[1] + b.uv[3]) / 2, 0] : [0, 0, 0];
-    const size = () => b.kind === 'globe' ? R.GLOBE : b.kind === 'map' ? Math.max(b.uv[2] - b.uv[0], b.uv[3] - b.uv[1]) / 2 : Math.max(...(b.size || SIZE[b.kind]));
+    const size = () => b.kind === 'mesh' ? (g => (g.computeBoundingSphere(), g.boundingSphere.radius))(geo(S.num(b.frame, 0))) : b.kind === 'globe' ? R.GLOBE : b.kind === 'map' ? Math.max(b.uv[2] - b.uv[0], b.uv[3] - b.uv[1]) / 2 : Math.max(...(b.size || SIZE[b.kind]));
     const onOrbit = () => {
       const n = new S.T.Vector3(...S.vec(b.axis, [0, 1, 0])).normalize(), [u, v] = S.basis(n), a = rad(S.num(b.angle)), r = S.num(b.orbit);
       return new S.T.Vector3(...S.pos(b.about)).addScaledVector(u, r * Math.cos(a)).addScaledVector(v, r * Math.sin(a)).toArray();
@@ -195,7 +208,7 @@
         const outer = new T.Group(), frame = new T.Group();
         outer.add(frame); Object.assign(P, {outer, frame});
         if (b.kind !== 'group') {
-          frame.add(P.mesh = new T.Mesh(shape(T, b, arc()), material(T, S, b))); P.arcK = arc().join();
+          frame.add(P.mesh = new T.Mesh(b.kind === 'mesh' ? geo(S.num(b.frame, 0)) : shape(T, b, arc()), material(T, S, b))); P.arcK = arc().join(); if (b.kind === 'mesh') P.fr = pick(b, S.num(b.frame, 0));
           const r = size();
           if ((b.texture ?? (b.kind === 'globe' ? 'earth' : 0)) === 'earth' && ['sphere', 'globe'].includes(b.kind)) frame.add(new T.Mesh(new T.SphereGeometry(r * 1.07, 64, 48), new T.ShaderMaterial({...AIR, ...add, side: T.BackSide, blending: T.AdditiveBlending})));
           const hue = () => b.texture === 'sun' ? [1, .62, .22] : S.palette()[b.color || 'glow'] || S.palette().glow;
@@ -224,6 +237,7 @@
       run: () => !!b.spin || b.texture === 'sun',
       frame(P, now = 0) {
         if (dyn) put(P);
+        if (flip && P.mesh) { const k = pick(b, S.num(b.frame, 0)); if (k !== P.fr) { P.fr = k; P.mesh.geometry = geo(k); } }   // the cached shape of the new frame
         if (live && P.mesh) { const a = arc(), k = a.join(); if (k !== P.arcK) { P.arcK = k; P.mesh.geometry.dispose(); P.mesh.geometry = shape(S.T, b, a); } }   // a new shape only when the arc moves
         const t = S.still() ? 0 : now / 1000;   // with reduced motion a spin and a sun surface stand still, also when the view draws again
         if (b.spin && P.mesh) P.mesh.rotation.y = rad(b.spin * t);

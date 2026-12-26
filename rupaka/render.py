@@ -17,6 +17,7 @@ from fastcore.meta import delegates
 from fastcore.xml import Div, Script, Link, Safe, to_xml
 from . import __version__
 from .spec import PKG, MEDIA_EXTS, manifests, _walk, _profiles, _ASSET
+from .sculpt import bake
 
 # %% ../nbs/01_render.ipynb #c006
 STATIC = PKG/'static'
@@ -97,10 +98,10 @@ def _onoff(v) -> str|None:
     return None if v is None else str(bool(v)).lower()
 
 def host(spec, theme:str=None, askable:bool=None, media:str=None, inline:dict=None) -> str:
-    "The host element: a div that carries its spec as inert JSON; `theme='paper'` gives it the paper look, `askable` the host switch, `media` the base URL of its assets, `inline` a map from asset name to data URI."
+    "The host element: a div that carries its spec as inert JSON; `theme='paper'` gives it the paper look, `askable` the host switch, `media` the base URL of its assets, `inline` a map from asset name to data URI. It bakes the sculta shapes of a spec that needs them."
     t = ''.join(f' {k}="{html.escape(v)}"' for k, v in (('data-rk-theme', theme), ('data-rk-askable', _onoff(askable)), ('data-rk-media', media),
                                                         ('data-rk-assets', json.dumps(inline) if inline else None)) if v)
-    return f'<div data-rupaka{t}><script type="application/json">{spec_json(spec)}</script></div>'
+    return f'<div data-rupaka{t}><script type="application/json">{spec_json(bake(spec))}</script></div>'
 
 # %% ../nbs/01_render.ipynb #c015
 FONTS = [('Literata', 'normal', '200 600', 'literata-latin-wght-normal.woff2', 'U+0000-00FF,U+2000-206F,U+2190-2193,U+2212'),

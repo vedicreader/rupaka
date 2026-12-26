@@ -4,6 +4,10 @@
 
 ## 0.0.25
 
+- New body kind `mesh`: a shape that [sculta](https://github.com/wrong-nebula/sculta) made, such as a gear, a thread, a plate with holes or a vase from its profile. `sculta` holds one Sculta-Pipe model for each frame, and `frame` (a number or a key) picks the shape that shows.
+- New module `rupaka.sculpt`: `bake` runs the `sculta` command and puts the shapes in the spec as data, so the page needs no sculta and no network. `facts` gives sculta's counts (corners, edges, faces, holes, volume, cut area). `host` and `page` bake a spec that needs it. sculta is a separate program under the GPL; rupaka runs it and does not ship it.
+- A new prop type `codes`: lines of code, which the plain-English check does not read.
+- Four sculta demos in `rupaka/demos/sculta/`: `gear-train`, `holes-euler`, `vase-slices` and `screw-pitch`. `tools/sculta_demos.py` makes them again.
 - New builders `film` and `beat`: an explainer in beats, as a manim scene is. Each beat says one line and moves values to new targets. `film` makes a timeline on `step`, a `keyframes` fn for each value that moves, and a caption that says the line of the beat now. It needs a start value for each value that moves.
 - New builders `timeline`, `layers`, `layer` and `block` (any block by its type).
 - `timeline` takes `autoplay`: it plays one time when it first comes into view. It never plays by itself when the learner asks for reduced motion.

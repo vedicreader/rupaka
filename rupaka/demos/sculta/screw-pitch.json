@@ -1,0 +1,142 @@
+{
+ "rupaka": 1,
+ "id": "screw-pitch",
+ "concept": "screw-pitch",
+ "title": "How far a screw goes in",
+ "ask": "The pitch of a screw is the distance from one ridge of its thread to the next. sculta makes the thread as a helix.",
+ "state": {
+  "t": 0,
+  "j": 1,
+  "ps": [
+   0.1,
+   0.2,
+   0.3
+  ]
+ },
+ "derive": [
+  {
+   "fn": "expr",
+   "expr": "0.1 * (j + 1)",
+   "out": "p"
+  },
+  {
+   "fn": "expr",
+   "expr": "5 * p",
+   "out": "d5"
+  },
+  {
+   "fn": "expr",
+   "expr": "t * p",
+   "out": "d"
+  },
+  {
+   "fn": "expr",
+   "expr": "0.4 - d",
+   "out": "y"
+  },
+  {
+   "fn": "expr",
+   "expr": "-360 * t",
+   "out": "r"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "gate",
+   "id": "g",
+   "prompt": "The pitch of this screw is 0.2. You turn it 5 times. How far does it go in?",
+   "options": [
+    0.2,
+    0.5,
+    1,
+    5
+   ],
+   "answer": {
+    "is": 1
+   },
+   "why": "Say why, in one line."
+  },
+  {
+   "type": "scene",
+   "blocks": [
+    {
+     "type": "body",
+     "id": "nut",
+     "kind": "mesh",
+     "sculta": [
+      "n = box(1.6, 1.6, 0.5) | cut(cyl(0.42, 1))"
+     ],
+     "opacity": 0.35,
+     "color": "glass"
+    },
+    {
+     "type": "body",
+     "id": "screw",
+     "kind": "mesh",
+     "at": [
+      0,
+      "y",
+      0
+     ],
+     "sculta": [
+      "s = thread(0.3, 0.4, 0.1, 12) | add(cyl(0.6, 0.2, z0=1.2))",
+      "s = thread(0.3, 0.4, 0.2, 6) | add(cyl(0.6, 0.2, z0=1.2))",
+      "s = thread(0.3, 0.4, 0.3, 4) | add(cyl(0.6, 0.2, z0=1.2))"
+     ],
+     "frame": "j",
+     "rot": [
+      0,
+      "r",
+      0
+     ],
+     "turn": 0,
+     "color": "body"
+    },
+    {
+     "type": "label3d",
+     "text": "nut",
+     "on": "nut",
+     "at": [
+      0.8,
+      0.3,
+      0.8
+     ]
+    },
+    {
+     "type": "shot",
+     "name": "side"
+    }
+   ],
+   "label": "A screw in a nut, made with sculta",
+   "height": 420
+  },
+  {
+   "type": "slider",
+   "bind": "t",
+   "label": "Turns",
+   "min": 0,
+   "max": 6,
+   "step": 0.25,
+   "lock": "g"
+  },
+  {
+   "type": "slider",
+   "bind": "j",
+   "label": "Pitch (0 is 0.1, 1 is 0.2, 2 is 0.3)",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "lock": "g"
+  },
+  {
+   "type": "readout",
+   "text": "pitch {p:1}, {t} turns: in by {t} × {p:1} = {d:2}",
+   "after": "g"
+  },
+  {
+   "type": "caption",
+   "text": "One turn moves the screw along by one pitch, so 5 turns move it 5 × {p:1} = {d5:1}. A small pitch moves slowly with a strong push. A big pitch moves fast with a weaker push.",
+   "after": "g"
+  }
+ ]
+}
