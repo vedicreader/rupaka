@@ -459,6 +459,7 @@ def _type_err(t, v, tables):
           'pts': lambda: isinstance(v, list) and all(isinstance(p, list) and len(p) == 3 and all(num(x) or isinstance(x, str) for x in p) for p in v),
           'texts': lambda: isinstance(v, list) and all(isinstance(x, str) for x in v),
           'keys': lambda: isinstance(v, list) and all(isinstance(x, str) for x in v),
+          'codes': lambda: isinstance(v, list) and all(isinstance(x, str) for x in v),   # lines of code, such as sculta models: not prose
           'hides': lambda: isinstance(v, list) and all(isinstance(x, str) for x in v),
           'numkey': lambda: num(v) or isinstance(v, str),
           'options': lambda: (isinstance(v, list) and len(v) >= 2) or (isinstance(v, dict) and set(v) == {'from'}),
@@ -474,7 +475,7 @@ def _type_err(t, v, tables):
             'over': f'must be {{"x": [min, max, n]}} with n an int from 2 to {MAX_POINTS}', 'vec3': 'must be [x, y, z]: three numbers',
             'vec3key': 'must be [x, y, z]: three numbers or state keys', 'pts': 'must be a list of points [x, y, z]: three numbers or state keys each',
             'numkeys': 'must be a list of numbers or state keys', 'nums': 'must be a list of one to three numbers above 0',
-            'texts': 'must be a list of lines of text'}.get(t, f'must be of type {t}')
+            'texts': 'must be a list of lines of text', 'codes': 'must be a list of lines of code'}.get(t, f'must be of type {t}')
 
 def _reads(t, v) -> set:
     "The root keys that a prop value of type `t` reads."
@@ -1043,7 +1044,7 @@ def _hides_errs(hs, profs):
 
 # %% ../nbs/00_spec.ipynb #s3d102
 SHOTS = ('wide', 'high', 'side', 'front', 'top')
-_SIZES = dict(box=(3,), cylinder=(2, 3), cone=(2,), sphere=(1,), capsule=(2,), torus=(2,), plane=(2,), ring=(2,), disc=(1,), map=(0,), globe=(0,), group=(0,))
+_SIZES = dict(box=(3,), cylinder=(2, 3), cone=(2,), sphere=(1,), capsule=(2,), torus=(2,), plane=(2,), ring=(2,), disc=(1,), map=(0,), globe=(0,), mesh=(0,), group=(0,))
 _MOST = dict(body=60, force=12, label3d=32, path=24, links=4, points=6, drift=8)
 
 def shot_error(v, ids) -> str|None:
@@ -1114,6 +1115,13 @@ def _check_scene(p, b, st, st0, err):
             if (k.get('orbit') is None) != (k.get('angle') is None): err(f'{q}', 'orbit and angle go together')
             if k.get('kind') == 'map' and not k.get('uv'): err(f'{q}.uv', 'a map needs uv: [lon0, lat0, lon1, lat1]')
             if k.get('arc') and k.get('kind') not in ('ring', 'disc'): err(f'{q}.arc', 'only a ring or a disc has an arc')
+            if k.get('kind') == 'mesh' and not (k.get('sculta') or k.get('mesh')): err(f'{q}.sculta', 'a mesh needs sculta: one Sculta-Pipe model for each frame')
+            for x in ('sculta', 'mesh', 'frame'):
+                if x in k and k.get('kind') != 'mesh': err(f'{q}.{x}', f'only a mesh has {x}')
+            if isinstance(k.get('sculta'), list) and isinstance(k.get('mesh'), list) and len(k['mesh']) != len(k['sculta']): err(f'{q}.mesh', f'needs {len(k["sculta"])} shapes, one for each line of sculta; bake the spec again')
+            if isinstance(k.get('mesh'), list) and not all(isinstance(m, dict) and set(m) == {'p', 'i'} and all(isinstance(v, str) for v in m.values()) for m in k['mesh']): err(f'{q}.mesh', 'each shape must be {p, i}: two base64 strings; bake writes them')
+            n = len(k.get('mesh') or k.get('sculta') or [])
+            if n and _isnum(k.get('frame')) and not 0 <= k['frame'] < n: err(f'{q}.frame', f'must be from 0 to {n - 1}')
         if 'step' in k:
             if 'bind' not in b: err(f'{q}.step', 'a step needs a scene with bind')
             elif steps and isinstance(k['step'], int) and k['step'] > len(steps): err(f'{q}.step', f'the scene has {len(steps)} steps')
