@@ -540,7 +540,7 @@ def test_in_every_demo_the_dot_that_drags_is_the_top_mark_at_the_start_state(dra
         d = draw(sp)
         if sp.get('blocks') and any(b['type'] == 'gate' for b in sp['blocks']): d.lock(1)
         for dot in d.pg.locator('.rk-point[role=slider] .dot').all():
-            dot.scroll_into_view_if_needed(); bb = dot.bounding_box()      # a dot below the fold has no element at its point; cx, cy = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+            dot.scroll_into_view_if_needed(); bb = dot.bounding_box(); cx, cy = bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
             top = d.pg.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y), g = e && e.closest('.rk-point'); return g ? g.getAttribute('role') : (e ? e.tagName : null) }", [cx, cy])
             assert top == 'slider', (f.stem, top)
 
