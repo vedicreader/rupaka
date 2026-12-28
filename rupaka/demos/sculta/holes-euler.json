@@ -1,0 +1,128 @@
+{
+ "rupaka": 1,
+ "id": "holes-euler",
+ "concept": "euler-characteristic",
+ "title": "Corners, edges, faces and holes",
+ "ask": "sculta cuts holes through a plate. Then it counts the corners (V), the edges (E) and the faces (F) of the surface.",
+ "state": {
+  "n": 3
+ },
+ "derive": [
+  {
+   "fn": "lookup",
+   "table": "counts",
+   "key": "n",
+   "out": "c"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "gate",
+   "id": "g",
+   "prompt": "The plate has {n} holes. What is V − E + F for its surface?",
+   "options": [
+    2,
+    0,
+    -2,
+    -4
+   ],
+   "answer": "c.chi",
+   "why": "Say why, in one line.",
+   "context": "For a plate with {n} holes:"
+  },
+  {
+   "type": "scene",
+   "blocks": [
+    {
+     "type": "body",
+     "id": "plate",
+     "kind": "mesh",
+     "sculta": [
+      "p = box(3, 1.2, 0.3)",
+      "p = box(3, 1.2, 0.3) | cut(cyl(0.2, 1), at=[(0, 0, 0)])",
+      "p = box(3, 1.2, 0.3) | cut(cyl(0.2, 1), at=[(-1.0, 0, 0), (1.0, 0, 0)])",
+      "p = box(3, 1.2, 0.3) | cut(cyl(0.2, 1), at=[(-1.0, 0, 0), (0.0, 0, 0), (1.0, 0, 0)])",
+      "p = box(3, 1.2, 0.3) | cut(cyl(0.2, 1), at=[(-1.0, 0, 0), (-0.333, 0, 0), (0.333, 0, 0), (1.0, 0, 0)])"
+     ],
+     "frame": "n",
+     "color": "body"
+    },
+    {
+     "type": "shot",
+     "name": "high"
+    }
+   ],
+   "label": "A plate with holes, made with sculta",
+   "height": 340
+  },
+  {
+   "type": "slider",
+   "bind": "n",
+   "label": "Holes",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "lock": "g"
+  },
+  {
+   "type": "readout",
+   "text": "V = {c.V}, E = {c.E}, F = {c.F}",
+   "label": "sculta counts",
+   "after": "g"
+  },
+  {
+   "type": "readout",
+   "text": "V − E + F = {c.chi}, and 2 − 2 × {n} = {c.chi}",
+   "after": "g"
+  },
+  {
+   "type": "caption",
+   "text": "Each hole through a solid takes 2 away from V − E + F. A ball or a plate with no holes gives 2. This number stays the same however you cut the faces, so it counts the holes.",
+   "after": "g"
+  }
+ ],
+ "tables": {
+  "counts": [
+   {
+    "n": 0,
+    "V": 8,
+    "E": 12,
+    "F": 6,
+    "chi": 2,
+    "g": 0
+   },
+   {
+    "n": 1,
+    "V": 72,
+    "E": 216,
+    "F": 144,
+    "chi": 0,
+    "g": 1
+   },
+   {
+    "n": 2,
+    "V": 136,
+    "E": 414,
+    "F": 276,
+    "chi": -2,
+    "g": 2
+   },
+   {
+    "n": 3,
+    "V": 200,
+    "E": 612,
+    "F": 408,
+    "chi": -4,
+    "g": 3
+   },
+   {
+    "n": 4,
+    "V": 264,
+    "E": 810,
+    "F": 540,
+    "chi": -6,
+    "g": 4
+   }
+  ]
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "rupaka": 1,
+ "id": "gear-train",
+ "concept": "gear-ratio",
+ "title": "How fast the small gear turns",
+ "ask": "Three gears touch in a row. You turn the big gear. The teeth push the next gear, one tooth at a time.",
+ "state": {
+  "a": 0,
+  "z1": 36,
+  "z2": 12,
+  "z3": 24
+ },
+ "derive": [
+  {
+   "fn": "expr",
+   "expr": "z1 / z2",
+   "out": "ratio"
+  },
+  {
+   "fn": "expr",
+   "expr": "-a * z1 / z2",
+   "out": "a2"
+  },
+  {
+   "fn": "expr",
+   "expr": "a * z1 / z3",
+   "out": "a3"
+  },
+  {
+   "fn": "expr",
+   "expr": "a2 + 180 / z2",
+   "out": "r2"
+  }
+ ],
+ "blocks": [
+  {
+   "type": "gate",
+   "id": "g",
+   "prompt": "The big gear has {z1} teeth and the small gear has {z2}. The big gear turns one time. How many times does the small gear turn?",
+   "options": [
+    1,
+    2,
+    3,
+    12
+   ],
+   "answer": "ratio",
+   "why": "Say why, in one line."
+  },
+  {
+   "type": "scene",
+   "blocks": [
+    {
+     "type": "body",
+     "id": "g1",
+     "kind": "mesh",
+     "sculta": [
+      "g = gear(36, module=0.1, h=0.25, bore=0.12)"
+     ],
+     "rot": [
+      0,
+      "a",
+      0
+     ],
+     "turn": 0,
+     "color": "body"
+    },
+    {
+     "type": "body",
+     "id": "g2",
+     "kind": "mesh",
+     "at": [
+      2.4000000000000004,
+      0,
+      0
+     ],
+     "sculta": [
+      "g = gear(12, module=0.1, h=0.25, bore=0.12)"
+     ],
+     "rot": [
+      0,
+      "r2",
+      0
+     ],
+     "turn": 0,
+     "color": "acc"
+    },
+    {
+     "type": "body",
+     "id": "g3",
+     "kind": "mesh",
+     "at": [
+      4.2,
+      0,
+      0
+     ],
+     "sculta": [
+      "g = gear(24, module=0.1, h=0.25, bore=0.12)"
+     ],
+     "rot": [
+      0,
+      "a3",
+      0
+     ],
+     "turn": 0,
+     "color": "glass"
+    },
+    {
+     "type": "body",
+     "id": "dot1",
+     "kind": "sphere",
+     "size": [
+      0.07
+     ],
+     "at": [
+      1.45,
+      0.16,
+      0
+     ],
+     "in": "g1",
+     "color": "acc"
+    },
+    {
+     "type": "body",
+     "id": "dot2",
+     "kind": "sphere",
+     "size": [
+      0.07
+     ],
+     "at": [
+      0.45,
+      0.16,
+      0
+     ],
+     "in": "g2",
+     "color": "acc"
+    },
+    {
+     "type": "body",
+     "id": "dot3",
+     "kind": "sphere",
+     "size": [
+      0.07
+     ],
+     "at": [
+      1.0,
+      0.16,
+      0
+     ],
+     "in": "g3",
+     "color": "acc"
+    },
+    {
+     "type": "label3d",
+     "text": "{z1} teeth",
+     "on": "g1",
+     "at": [
+      -1.2,
+      0.2,
+      1.2
+     ]
+    },
+    {
+     "type": "label3d",
+     "text": "{z2} teeth",
+     "on": "g2",
+     "at": [
+      0,
+      0.2,
+      0.8
+     ]
+    },
+    {
+     "type": "label3d",
+     "text": "{z3} teeth",
+     "on": "g3",
+     "at": [
+      0.6,
+      0.2,
+      1.0
+     ]
+    },
+    {
+     "type": "shot",
+     "name": "high"
+    }
+   ],
+   "label": "Three gears in a row, made with sculta",
+   "height": 420
+  },
+  {
+   "type": "slider",
+   "bind": "a",
+   "label": "Turn of the big gear (degrees)",
+   "min": 0,
+   "max": 720,
+   "step": 5,
+   "lock": "g"
+  },
+  {
+   "type": "readout",
+   "text": "big {a}°, small {a2:0}°, far {a3:0}°",
+   "after": "g"
+  },
+  {
+   "type": "caption",
+   "text": "Each tooth of the big gear pushes one tooth of the small gear. One turn of the big gear moves {z1} teeth past the contact. So the small gear turns {ratio} times, the other way. The far gear has {z3} teeth. It turns {z1} / {z3} times as fast as the big gear, the same way. The small gear only passes the teeth on.",
+   "after": "g"
+  }
+ ]
+}
