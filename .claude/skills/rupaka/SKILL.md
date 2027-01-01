@@ -193,4 +193,4 @@ The `pyskills` entry point `rupaka` names this module. Leela and ramabana list i
 
 `mv_skill_md(dry_run=False)` writes this sheet as `.agents/skills/rupaka/SKILL.md` and `.claude/skills/rupaka/SKILL.md` in the current git repository, for Claude Code, Codex and other harnesses that read Agent Skills.
 
-Docs: https://vedicreader.github.io/rupaka/skill.html.md
+Docs: https://vedicreader.github.io/rupaka/skill.md
