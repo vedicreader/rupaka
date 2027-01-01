@@ -22,21 +22,17 @@ dependencies = ["fastcore>=1.8"]
 
 [project.optional-dependencies]
 check = ["playwright>=1.40"]
-dev = ["ipykernel>=7.3.0", "nbdev>=3.3.26", "notebook>=7.6.3", "pytest>=8", "playwright>=1.40"]
+dev = ["ipykernel>=7.3.0", "fastship>=0.1.56; python_version >= '3.11'", "notebook>=7.6.3", "pytest>=8", "playwright>=1.40"]
 
 [project.urls]
 Repository = "https://github.com/vedicreader/rupaka"
 Documentation = "https://vedicreader.github.io/rupaka/"
 
-[project.entry-points.nbdev]
-rupaka = "rupaka._modidx:d"
-
 [project.entry-points.pyskills]
 rupaka = "rupaka.skill"
 
-[tool.nbdev]
-tst_flags = "slow"
-
+[project.entry-points.fastship]
+rupaka = "rupaka._modidx:d"
 [tool.hatch.build.targets.wheel]
 packages = ["rupaka"]
 exclude = ["/rupaka/demos/media", "/rupaka/demos/mridangam-real.json"]
@@ -48,6 +44,17 @@ exclude = ["/rupaka/demos/media", "/rupaka/demos/mridangam-real.json"]
 [tool.hatch.version]
 path = "rupaka/__init__.py"
 
+[tool.fastship]
+ship-path = "nbs"
+tst-flags = "slow"
+math = "dollars"
+title = "rupaka"
+site-url = "https://vedicreader.github.io/rupaka"
+favicon = "favicon.svg"
+description = "Interactive SVG demos from JSON specs, made of small reusable blocks, that make the learner predict first"
+open-graph = true
+twitter-card = true
+toc = true
 [dependency-groups]
 dev = ["rupaka[dev]"]
 
